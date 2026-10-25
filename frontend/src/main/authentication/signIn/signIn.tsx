@@ -66,7 +66,7 @@ export default function SignIn() {
       dispatch(loadMyUserProfile());
       navigate(getHomeUrl(), { replace: true });
     }
-  }, [user]);
+  }, [user.loggedIn]);
 
   const [showPassword, setShowPassword] = useState(false);
 
