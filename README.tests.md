@@ -1,0 +1,122 @@
+# Testing
+
+Frontend and backend each have their own suite. They share one stack and one seed
+corpus ([`seed-data/README.md`](seed-data/README.md)).
+
+## Frontend
+
+```bash
+cd frontend
+npm run check      # lint + tsc + unit/integration — run before committing
+npm run test       # unit + integration, no Docker
+npm run test:e2e   # brings the stack up, runs the specs, destroys it
+```
+
+```
+frontend/tests/
+├─ unit/          *.test.ts    pure logic, mirrors src/
+├─ integration/   *.test.tsx   components + real store + MSW; flows/ uses the real routes
+├─ e2e/           *.spec.ts    Playwright
+└─ support/       NO TESTS LIVE HERE
+```
+
+**Which tier?** No DOM → unit. MSW can answer everything → integration. Only true
+against a real backend (mails, the database, the seeded pictures) → e2e, and prefer a
+step in an existing spec.
+
+- MSW runs with `onUnhandledRequest: 'error'`; handlers are built from the app's own
+  URL builders, so a renamed path breaks them instead of silently passing.
+- `renderRoute(path)` mounts the real route table; `renderWithProviders(ui)` a single
+  component. Both build a fresh store from `buildState()` / `signedInState()`.
+- jsdom gaps are patched only in `vitest.config.ts` and `tests/support/setup/`.
+- E2E specs share one database and run alphabetically on one worker, so anything
+  destructive uses its own account (`seed_carol`). Mails are read back from MailHog.
+
+## Backend
+
+```bash
+cd backend
+uv sync --group dev                # once
+
+uv run pytest                      # everything; starts the test database when needed
+uv run pytest tests/unit           # no database, no Docker
+uv run pytest tests/integration
+uv run pytest tests/api
+
+uv run ruff check --fix . && uv run ruff format .   # lint + format
+```
+
+```
+backend/
+├─ conftest.py                  seeding, API clients, the throttle switch
+└─ tests/
+   ├─ unit/          test_*.py  the django_db marker is rejected here
+   ├─ integration/   test_*.py  models, signals, tasks, commands, mails
+   ├─ api/           test_*.py  DRF client against mounted endpoints
+   └─ support/       NO TESTS LIVE HERE
+```
+
+**Which tier?** Decided by the boundary a test crosses, not by its subject. Runs
+without the database → unit. Needs the ORM, the filesystem or mail but still calls
+the code directly → integration. Routing, permissions, status codes, wire format → api.
+
+The first rule is enforced: collection fails if anything under `tests/unit/` uses
+`django_db`. **The ORM is never mocked.** Outbound services (OpenAI, the image API,
+Instagram, the Chrome screenshot) always are.
+
+### Database
+
+pytest creates `test_backend_db` beside the stack's `backend_db`, so a Playwright run
+and a pytest run can share one container. The corpus is seeded once per session and
+each test rolls back onto it. `--reuse-db` is the default; `--create-db` rebuilds.
+
+The first database test starts `backend_db` of the test stack, and it stays up
+afterwards; `npm run e2e:down` from `frontend/` stops it. `TEST_DB_EXTERNAL=1` skips
+that when the database is provided elsewhere.
+
+### Fixtures
+
+`alice` / `bob` / `admin` are signed-in API clients (JWT bearer) for seeded accounts;
+`client_for(seed.CAROL)` for any other, `client` anonymous, `client_as(user)` for a
+factory-built user. `media_root` gives a test its own copy of the seeded media.
+`tests/support/seed.py` reads `seed-data/*.json`, so the corpus and the tests cannot drift.
+
+### Test settings
+
+`config/settings_test.py` swaps Redis and mail for in-memory equivalents, moves
+`MEDIA_ROOT` and `SEO_DIR` aside and turns throttles off. The `throttled` fixture
+restores the real rates. Celery runs eagerly.
+
+## The test stack
+
+`docker-compose.test.yml` + `.env.test`, always under `-p witz-test`: backend,
+postgres (tmpfs), redis, mailhog. Ports are offset from dev (backend 8200, database
+5434, MailHog UI 8225, vite 3200), so both stacks can run at once. `.env.test` is
+committed; every value in it is fake.
+
+Playwright brings up everything; pytest needs only `backend_db`.
+
+**Don't start an e2e run while pytest is mid-session** — its teardown runs `down -v`.
+`E2E_KEEP_STACK=1` covers the other direction. Always pass `-p witz-test`, or
+a `down -v` hits the dev database.
+
+```bash
+npm run e2e:up / npm run e2e:down      # from frontend/
+npm run db:reset                       # flushes and re-seeds the DEV database
+```
+
+## Pre-commit hook
+
+```bash
+git config core.hooksPath .githooks    # once per clone
+```
+
+Every commit runs `npm run check`, `ruff` and `uv run pytest`, so Docker has to be up.
+The hook fingerprints the whole working tree, not the index: when one working tree is
+split into several commits, only the first one runs the suites. Any edit runs them
+again. `git commit --no-verify` skips the hook.
+
+## Conventions
+
+Comments say why a test looks unusual, never what the code does. A test that pins a
+known bug rather than the intended behaviour says so — `grep -rn "Known bug"`.

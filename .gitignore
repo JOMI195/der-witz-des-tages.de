@@ -202,3 +202,8 @@ umami_db_data/
 CLAUDE.md
 # backend test run
 .pytest-seofiles/
+
+# frontend test run
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
