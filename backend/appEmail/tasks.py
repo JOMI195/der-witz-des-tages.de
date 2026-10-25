@@ -1,5 +1,6 @@
+import mimetypes
 import os
-from email.mime.image import MIMEImage
+from email.message import MIMEPart
 
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -48,10 +49,20 @@ def send_django_mail(
 
     for image in images:
         with open(image["path"], "rb") as f:
-            img = MIMEImage(f.read())
-            img.add_header("Content-ID", f"<{image['cid']}>")
-            img.add_header("Content-Disposition", "inline", filename=image["filename"])
-            email.attach(img)
+            content = f.read()
+        _, subtype = (mimetypes.guess_type(image["filename"])[0] or "image/jpeg").split(
+            "/"
+        )
+        part = MIMEPart()
+        part.set_content(
+            content,
+            maintype="image",
+            subtype=subtype,
+            disposition="inline",
+            filename=image["filename"],
+            cid=f"<{image['cid']}>",
+        )
+        email.attach(part)
 
     email.send(fail_silently=False)
 
