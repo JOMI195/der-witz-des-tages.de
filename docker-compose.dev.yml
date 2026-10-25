@@ -75,43 +75,6 @@ services:
       - "3000:3000"
     restart: unless-stopped
 
-  umami:
-    container_name: umami
-    image: ghcr.io/umami-software/umami:postgresql-v2.12.1
-    environment:
-      TRACKER_SCRIPT_NAME: getinfo
-      COLLECT_API_ENDPOINT: /all
-      APP_SECRET: ${UMAMI_APP_SECRET}
-      DATABASE_URL: ${UMAMI_DATABASE_URL}
-    depends_on:
-      umami_db:
-        condition: service_healthy
-    env_file:
-      - ./.env.dev
-    ports:
-      - "3001:3000"
-    restart: unless-stopped
-
-  umami_db:
-    container_name: umami_db
-    image: postgres:15
-    restart: unless-stopped
-    volumes:
-      - umami_db_data:/var/lib/postgresql/data/
-    ports:
-      - "5433:5432"
-    environment:
-      POSTGRES_DB: ${UMAMI_POSTGRES_DB}
-      POSTGRES_USER: ${UMAMI_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${UMAMI_POSTGRES_PASSWORD}
-    env_file:
-      - ./.env.dev
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   chrome:
     container_name: chrome
     image: zenika/alpine-chrome:124
@@ -128,6 +91,5 @@ services:
 
 volumes:
   backend_db_data:
-  umami_db_data:
   node_modules: {}
   redis_data:

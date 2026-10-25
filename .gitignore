@@ -187,8 +187,6 @@ lerna-debug.log*
 backend_db_data/
 .backend_db_data/
 
-umami_db_data/
-.umami_db_data/
 
 /database/data
 /database/backups/*

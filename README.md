@@ -49,10 +49,8 @@ The application follows a modern web development architecture:
     - Redis: Redis is used as a message broker for task queuing in Celery. It stores tasks like sending emails asynchronously.
     - Celery: Celery handles asynchronous task execution. Tasks like sending daily email newsletters are picked up from Redis and executed by Celery workers.
 - **Database**:
-    - There are two PostgreSQL databases:
-        - Main Database: Interacts with Django and Celery for storing and retrieving jokes, user information, and other persistent data.
-        - Analytics Database: Used by Umami for tracking and storing analytics data, such as visitor behavior or subscription rates.
+    - PostgreSQL: Interacts with Django and Celery for storing and retrieving jokes, user information, and other persistent data.
 - **Deployment**: 
     - Hetzner Cloud: The entire application is hosted on Hetzner Cloud, a hosting service.
-    - Nginx: Acts as a reverse proxy server that routes traffic between the client and backend services. It serves static assets, such as React web app files, to the client. Nginx also handles traffic to API endpoints analytics endpoints.
-    - Docker: All backend services are containerized using Docker, allowing for easy deployment and orchestration of different components like Django, Redis, Celery, Nginx, PostgreSQL, and Umami.
+    - Nginx: Acts as a reverse proxy server that routes traffic between the client and backend services. It serves static assets, such as React web app files, to the client. Nginx also handles traffic to the API endpoints.
+    - Docker: All backend services are containerized using Docker, allowing for easy deployment and orchestration of different components like Django, Redis, Celery, Nginx and PostgreSQL.
