@@ -1,8 +1,8 @@
-import React from "react";
 import Slide from "@mui/material/Slide";
 import Snackbar from "@mui/material/Snackbar";
 import MuiAlert, { AlertColor, AlertProps } from "@mui/material/Alert";
-import { useAppDispatch, useAppSelector } from "@/store";
+import { RootState, useAppDispatch, useAppSelector } from "@/store";
+import { UnknownAction } from "redux";
 
 
 interface AlertSnackbar {
@@ -12,15 +12,11 @@ interface AlertSnackbar {
 }
 
 interface IAlertSnackbarProps {
-  getSnackbar: (state: any) => any;
-  closeSnackbar: () => any;
+  getSnackbar: (state: RootState) => { alert: AlertSnackbar };
+  closeSnackbar: () => UnknownAction;
 }
 
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
-  function Alert(props, ref) {
-    return <MuiAlert elevation={6} ref={ref} variant="standard" {...props} />;
-  }
-);
+const Alert = (props: AlertProps) => <MuiAlert elevation={6} variant="standard" {...props} />;
 
 const AlertSnackbar = (
   {
@@ -43,8 +39,10 @@ const AlertSnackbar = (
       open={snackbar.open}
       autoHideDuration={10000}
       onClose={handleSnackbarClose}
-      TransitionComponent={Slide}
       sx={{ justifySelf: "center" }}
+      slots={{
+        transition: Slide
+      }}
     >
       <Alert
         severity={snackbar.severity}

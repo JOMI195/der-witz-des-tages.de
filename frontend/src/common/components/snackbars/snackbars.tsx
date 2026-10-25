@@ -8,7 +8,7 @@ import ContactAlertSnackbar from "../snackbars/alertSnackbar";
 import ContactLoadingSnackbar from "../snackbars/loadingSnackbar";
 import { closeAuthAlertSnackbar, closeAuthLoadingSnackbar, getAuthSnackbar } from "@/store/ui/authentication/authentication.slice";
 import { Box } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import { closeJokeNewsletterAlertSnackbar, closeJokeNewsletterLoadingSnackbar, getJokeNewsletterSnackbar } from "@/store/ui/jokeNewsletter/jokeNewsletter.slice";
 import { closeJokesAlertSnackbar, closeJokesLoadingSnackbar, getJokesSnackbar } from "@/store/ui/jokes/jokes.slice";
 import { closeContactAlertSnackbar, closeContactLoadingSnackbar, getContactSnackbar } from "@/store/ui/contact/contact.slice";

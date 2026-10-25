@@ -1,33 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { allCookiesAccepted, allCookiesDeclined, getCookies } from '@/store/ui/settings/settings.slice';
 import Logo from './logo';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { getAppSettingsUrl, getSettingsUrl } from '@/assets/endpoints/app/settingEndpoints';
 import { isCookieConsentExpired } from '../utils/cookies';
 
 const CookieBanner: React.FC = () => {
-    const [open, setOpen] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
     const cookies = useAppSelector(getCookies);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
-    useEffect(() => {
-        const isExpired = isCookieConsentExpired(cookies.consentExpiry)
-        if (isExpired) {
-            setOpen(true)
-        }
-    }, [cookies, dispatch]);
+    const open = !dismissed && isCookieConsentExpired(cookies.consentExpiry);
 
     const handleAcceptAll = () => {
         dispatch(allCookiesAccepted());
-        setOpen(false);
+        setDismissed(true);
     };
 
     const handleDecline = () => {
         dispatch(allCookiesDeclined());
-        setOpen(false);
+        setDismissed(true);
     };
 
     const handleSettings = () => {

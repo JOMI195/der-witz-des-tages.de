@@ -198,7 +198,8 @@ describe('sign out', () => {
     const { user, router, store } = renderRoute('/auth/sign-out/', { preloadedState: signedInState() });
 
     expect(await screen.findByText('Bist du dir wirklich sicher, dass du dich abmelden willst?')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Abmelden' }).at(-1)!);
+    const buttons = screen.getAllByRole('button', { name: 'Abmelden' });
+    await user.click(buttons[buttons.length - 1]);
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(store.getState().auth.user.loggedIn).toBe(false);

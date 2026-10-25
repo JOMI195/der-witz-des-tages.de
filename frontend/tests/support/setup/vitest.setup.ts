@@ -8,16 +8,6 @@ afterAll(() => server.close());
 
 // --- jsdom gaps ---
 
-// The data router builds a Node Request with jsdom's AbortSignal, which undici rejects.
-const NodeRequest = globalThis.Request;
-class JsdomSafeRequest extends NodeRequest {
-  constructor(input: RequestInfo | URL, init?: RequestInit) {
-    const { signal: _signal, ...rest } = init ?? {};
-    super(input, rest);
-  }
-}
-vi.stubGlobal('Request', JsdomSafeRequest);
-
 const matchMediaState = { prefersDark: false };
 
 export const setPrefersDark = (value: boolean) => {

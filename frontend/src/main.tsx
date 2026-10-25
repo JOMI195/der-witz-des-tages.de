@@ -11,21 +11,11 @@ import { Suspense } from 'react';
 import ErrorBoundary from './common/components/error/errorBoundary/errorBoundary.tsx';
 import LoadingFallback from './common/components/loadingFallback.tsx';
 
-const AppWrapper = () => {
+const container = document.getElementById("root");
+const root = createRoot(container!);
 
-  // useEffect(() => {
-  //   const handleRefresh = () => {
-  //     localStorageBuildVersionUpdate();
-  //   };
-
-  //   window.addEventListener('load', handleRefresh);
-
-  //   return () => {
-  //     window.removeEventListener('load', handleRefresh);
-  //   };
-  // }, []);
-
-  return (
+root.render(
+  <Suspense fallback={<LoadingFallback />}>
     <ErrorBoundary>
       <Provider store={store}>
         <StoreGate>
@@ -33,15 +23,6 @@ const AppWrapper = () => {
         </StoreGate>
       </Provider>
     </ErrorBoundary>
-  );
-};
-
-const container = document.getElementById("root");
-const root = createRoot(container!);
-
-root.render(
-  <Suspense fallback={<LoadingFallback />}>
-    <AppWrapper />
   </Suspense>
 );
 

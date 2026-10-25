@@ -20,6 +20,7 @@ interface ColorThemeContextType {
 
 const ColorThemeContext = createContext<ColorThemeContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs next to its provider
 export const useColorThemeContext = () => {
     const context = useContext(ColorThemeContext);
     if (!context) {
@@ -28,26 +29,16 @@ export const useColorThemeContext = () => {
     return context;
 };
 
-export const ColorThemeProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => {
+export const ColorThemeProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const dispatch = useAppDispatch();
     const colorModeFromState = useAppSelector((state: RootState) => getDesign(state) as ColorMode);
 
-    // Determine the initial color mode based on the system preference
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initialColorMode: ColorMode = colorModeFromState || (systemPrefersDark ? 'dark' : 'light');
-
-    const [iconComponent, setIconComponent] = React.useState<IconComponent>(
-        initialColorMode === 'dark' ? DarkModeIcon : LightModeIcon
-    );
+    const iconComponent: IconComponent = colorModeFromState === 'dark' ? DarkModeIcon : LightModeIcon;
 
     const toggleColorMode = () => {
         const newMode: ColorMode = colorModeFromState === 'light' ? 'dark' : 'light';
         dispatch(designSelected(newMode));
     };
-
-    useEffect(() => {
-        setIconComponent(colorModeFromState === 'dark' ? DarkModeIcon : LightModeIcon);
-    }, [colorModeFromState]);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');

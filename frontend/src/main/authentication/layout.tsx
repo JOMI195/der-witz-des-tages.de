@@ -1,19 +1,20 @@
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
-import { Link as RouterLink } from "react-router-dom";
-import { Outlet } from "react-router-dom";
-import Typography from "@mui/material/Typography";
+import { Link as RouterLink } from "react-router";
+import { Outlet } from "react-router";
+import Typography, { TypographyProps } from "@mui/material/Typography";
 import Logo from "@/common/components/logo";
 
-function Copyright(props: any) {
+function Copyright(props: TypographyProps) {
   return (
     <Typography
       variant="body2"
-      color="text.secondary"
       align="center"
       {...props}
-    >
+      sx={[{
+        color: "text.secondary"
+      }, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]}>
       {"Copyright © "}
       <Link component={RouterLink} to={"/"} color="inherit">
         {"der-witz-des-tages.de"}

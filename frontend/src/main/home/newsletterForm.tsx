@@ -38,11 +38,11 @@ const NewsletterForm = () => {
         initialValues: initialValues,
         validationSchema: validationSchema,
         enableReinitialize: true,
-        onSubmit: async (values: any) => {
+        onSubmit: async (values) => {
             setErrorMessage("");
             setSubscribeMessage("");
 
-            const response: any = await dispatch(subscribeToJokeNewsletter(values.email));
+            const response: unknown = await dispatch(subscribeToJokeNewsletter(values.email));
             const newNewsletterRecieverSubscribeResponse = response as INewsletterRecieverSubscribeResponse;
             if (isINewsletterRecieverSubscribeResponse(newNewsletterRecieverSubscribeResponse)) {
                 setSubscribeMessage("Anmeldung zum Newsletter erfolgreich. Übeprüfe deine Mails um den täglichen Erhalt des Newsletters zu bestätigen.");
@@ -82,16 +82,17 @@ const NewsletterForm = () => {
             <Grid
                 container
                 spacing={2}
-                direction={isMobile ? 'column' : 'row'}
-                alignItems={isMobile ? 'center' : 'flex-start'}
-                justifyContent={isMobile ? 'center' : "space-between"}
-            >
+                sx={{
+                    flexDirection: isMobile ? 'column' : 'row',
+                    alignItems: isMobile ? 'center' : 'flex-start',
+                    justifyContent: isMobile ? 'center' : "space-between"
+                }}>
                 <Grid
-                    item
-                    xs={12}
-                    md={7}
                     sx={{ width: isMobile ? '100%' : 'auto' }}
-                >
+                    size={{
+                        xs: 12,
+                        md: 7
+                    }}>
                     <TextField
                         id='email'
                         name='email'
@@ -121,7 +122,12 @@ const NewsletterForm = () => {
                         }}
                     />
                 </Grid>
-                <Grid item xs={12} md={5} sx={{ width: isMobile ? '100%' : 'auto' }}>
+                <Grid
+                    sx={{ width: isMobile ? '100%' : 'auto' }}
+                    size={{
+                        xs: 12,
+                        md: 5
+                    }}>
                     <Button
                         type='submit'
                         fullWidth

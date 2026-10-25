@@ -1,5 +1,5 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { getArchiveUrl, getHomeUrl, getSubmitJokeUrl } from "@/assets/endpoints/app/appEndpoints";
 
 const NotFound = () => {
@@ -15,7 +15,12 @@ const NotFound = () => {
                 py: 6,
             }}
         >
-            <Typography variant="h1" fontWeight="bold" sx={{ fontSize: { xs: 'h3.fontSize', md: 'h2.fontSize' } }}>
+            <Typography
+                variant="h1"
+                sx={{
+                    fontWeight: "bold",
+                    fontSize: { xs: 'h3.fontSize', md: 'h2.fontSize' }
+                }}>
                 404 – Diese Seite gibt es nicht
             </Typography>
             <Typography variant="body1" sx={{ mt: 2, mb: 4 }}>

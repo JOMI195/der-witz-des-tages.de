@@ -1,6 +1,6 @@
 import { ReactElement, ReactNode, Suspense } from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { render, RenderOptions } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { setupStore, TestStore, RootReducerState } from '@/store/setupStore';

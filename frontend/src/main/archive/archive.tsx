@@ -20,7 +20,7 @@ import {
     Button,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import JokeCard from './card';
 
 const Archive = () => {
@@ -79,7 +79,12 @@ const Archive = () => {
 
     return (
         <Container maxWidth="lg" sx={{ py: 4 }}>
-            <Typography variant={"h1"} fontWeight={"bold"} sx={{ mb: isMobile ? 3 : 5, }}>
+            <Typography
+                variant={"h1"}
+                sx={{
+                    fontWeight: "bold",
+                    mb: isMobile ? 3 : 5
+                }}>
                 {page > 1 ? `Witze Galerie 🗄️ – Seite ${page}` : 'Witze Galerie 🗄️'}
             </Typography>
             <Box
@@ -131,7 +136,13 @@ const Archive = () => {
             <Grid container spacing={5}>
                 {jokesApiLoading ? (
                     Array.from({ length: pageSize <= 3 ? pageSize : 3 }).map((_, index) => (
-                        <Grid item key={index} xs={12} sm={6} md={4}>
+                        <Grid
+                            key={index}
+                            size={{
+                                xs: 12,
+                                sm: 6,
+                                md: 4
+                            }}>
                             <Card
                                 sx={{
                                     height: '100%',
@@ -165,7 +176,13 @@ const Archive = () => {
                 ) : (
                     filteredJokes.length !== 0 ? (
                         filteredJokes.map((joke: IJoke) => (
-                            <Grid item key={joke.id} xs={12} sm={6} md={4}>
+                            <Grid
+                                key={joke.id}
+                                size={{
+                                    xs: 12,
+                                    sm: 6,
+                                    md: 4
+                                }}>
                                 <JokeCard joke={joke} />
                             </Grid>
                         ))
@@ -181,7 +198,12 @@ const Archive = () => {
                                     textAlign: "center"
                                 }}
                             >
-                                <Typography variant={"h4"} fontWeight={"bold"} sx={{ mb: 1 }}>
+                                <Typography
+                                    variant={"h4"}
+                                    sx={{
+                                        fontWeight: "bold",
+                                        mb: 1
+                                    }}>
                                     Leider stimmen keine Witze auf dieser Seite mit deiner Suche überein 😔
                                 </Typography>
                                 <Button variant='contained' onClick={() => setFilterText("")}>
@@ -190,7 +212,9 @@ const Archive = () => {
                             </Box>
 
                         ) : (
-                            <Typography variant={"h4"} fontWeight={"bold"}>
+                            <Typography variant={"h4"} sx={{
+                                fontWeight: "bold"
+                            }}>
                                 Keine Witze vorhanden 😔
                             </Typography>
                         )

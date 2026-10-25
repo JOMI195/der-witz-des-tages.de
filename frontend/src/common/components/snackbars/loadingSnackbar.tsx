@@ -1,6 +1,7 @@
 import Slide from "@mui/material/Slide";
 import Snackbar from "@mui/material/Snackbar";
-import { useAppDispatch, useAppSelector } from "@/store";
+import { RootState, useAppDispatch, useAppSelector } from "@/store";
+import { UnknownAction } from "redux";
 import { CircularProgress, Paper, Typography } from "@mui/material";
 import { useColorThemeContext } from "@/context/colorTheme/colorThemeContext";
 
@@ -11,8 +12,8 @@ interface LoadingSnackbar {
 }
 
 interface ILoadingSnackbarProps {
-    getSnackbar: (state: any) => any;
-    closeSnackbar: () => any;
+    getSnackbar: (state: RootState) => { loading: LoadingSnackbar };
+    closeSnackbar: () => UnknownAction;
 }
 
 const LoadingSnackbar = (
@@ -37,9 +38,13 @@ const LoadingSnackbar = (
             open={snackbar.open}
             onClose={handleSnackbarClose}
             autoHideDuration={30000}
-            ClickAwayListenerProps={{ onClickAway: () => null }}
-            TransitionComponent={Slide}
             sx={{ justifySelf: "center" }}
+            slots={{
+                transition: Slide
+            }}
+            slotProps={{
+                clickAwayListener: { onClickAway: () => null }
+            }}
         >
             <Paper
                 elevation={5}

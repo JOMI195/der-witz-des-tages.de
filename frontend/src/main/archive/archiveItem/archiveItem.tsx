@@ -2,7 +2,7 @@ import { useAppSelector } from "@/store";
 import { getJokesWithPicturesPaginated } from "@/store/entities/jokes/jokes.slice";
 import { IJokesWithPicturesPaginated } from "@/types";
 import { Typography } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 
 const ArchiveItem = () => {
@@ -14,12 +14,12 @@ const ArchiveItem = () => {
         return (
             <Typography
                 variant={"h3"}
-                fontWeight={"bold"}
-                textAlign={"center"}
-                sx={{ mt: 20 }}
-            >
-                Leider konnten wir diesen Witz nicht in unserem Archiv finden 😔
-            </Typography>
+                sx={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    mt: 20
+                }}>Leider konnten wir diesen Witz nicht in unserem Archiv finden 😔
+                            </Typography>
         );
     }
 

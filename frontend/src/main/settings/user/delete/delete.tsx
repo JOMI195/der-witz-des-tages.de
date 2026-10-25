@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Dialog, DialogContent, TextField, Typography, Box, Grid, FormControlLabel, Checkbox } from "@mui/material";
 import { useAppDispatch } from "@/store";
 import { deleteMyUserProfile } from "@/store/entities/authentication/authentication.actions"; // Adjust the import path as necessary
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { getHomeUrl } from "@/assets/endpoints/app/appEndpoints";
 
 const Delete = () => {
@@ -36,7 +36,6 @@ const Delete = () => {
         try {
             const anonymize = !keepUserName;
             await dispatch(deleteMyUserProfile(password, anonymize));
-        } catch (error) {
         } finally {
             setLoading(false);
             handleDialogClose();
@@ -47,7 +46,9 @@ const Delete = () => {
     return (
         <Box>
             <Box sx={{ p: 2, border: "1px solid red", borderRadius: 1, display: "flex", flexDirection: "column" }}>
-                <Box textAlign={{ xs: "center", sm: "left" }}>
+                <Box sx={{
+                    textAlign: { xs: "center", sm: "left" }
+                }}>
                     <Typography variant="h6" color="error">
                         Danger Zone
                     </Typography>
@@ -63,9 +64,19 @@ const Delete = () => {
                 </Box>
                 <Grid
                     container
-                    display={"flex"} justifyContent={"flex-end"}
-                >
-                    <Grid item xs={12} sm={5} display={"flex"} justifyContent={"flex-end"}>
+                    sx={{
+                        display: "flex",
+                        justifyContent: "flex-end"
+                    }}>
+                    <Grid
+                        size={{
+                            xs: 12,
+                            sm: 5
+                        }}
+                        sx={{
+                            display: "flex",
+                            justifyContent: "flex-end"
+                        }}>
                         <Button
                             fullWidth
                             variant="contained"
@@ -89,10 +100,13 @@ const Delete = () => {
                     <DialogContent>
                         <Grid
                             container
-                            display={"flex"} justifyContent={"space-between"} alignItems={"center"}
                             spacing={2}
-                        >
-                            <Grid item xs={12}>
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center"
+                            }}>
+                            <Grid size={12}>
                                 <Typography variant="h6" gutterBottom>
                                     Erhaltung des Nutzernamens
                                 </Typography>
@@ -110,12 +124,12 @@ const Delete = () => {
                                     label="Nutzername erhalten"
                                 />
                             </Grid>
-                            <Grid item xs={12} sx={{ order: { xs: 1, md: 1 }, mt: 5 }}>
+                            <Grid sx={{ order: { xs: 1, md: 1 }, mt: 5 }} size={12}>
                                 <Typography variant="h6">
                                     Bitte bestätige die Löschung deines Kontos mit deinem Passwort.
                                 </Typography>
                             </Grid>
-                            <Grid item xs={12} sx={{ order: { xs: 2, md: 2 } }}>
+                            <Grid sx={{ order: { xs: 2, md: 2 } }} size={12}>
                                 <TextField
                                     margin="dense"
                                     id="password"
@@ -128,7 +142,12 @@ const Delete = () => {
                                     autoComplete="password"
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6} sx={{ order: { xs: 4, md: 3 } }}>
+                            <Grid
+                                sx={{ order: { xs: 4, md: 3 } }}
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <Button
                                     onClick={handleDialogClose}
                                     color="primary"
@@ -138,7 +157,12 @@ const Delete = () => {
                                     Abbrechen
                                 </Button>
                             </Grid>
-                            <Grid item xs={12} sm={6} sx={{ order: { xs: 3, md: 3 } }}>
+                            <Grid
+                                sx={{ order: { xs: 3, md: 3 } }}
+                                size={{
+                                    xs: 12,
+                                    sm: 6
+                                }}>
                                 <Button
                                     type='submit'
                                     onClick={handleConfirmDelete}

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router';
 import MainLayout from '@/common/components/layout/layout';
 import NotFound from '@/common/components/error/notFound/notFound';
 import Home from '@/main/home/home';
@@ -14,6 +14,7 @@ import authenticationRoutes from '@/main/authentication/authentication';
 import newsletterRoutes from '@/main/newsletter/newsletter';
 import settingsRoutes from '@/main/settings/settings';
 import SeoHead from '@/seo/seoHead';
+import LoadingFallback from '@/common/components/loadingFallback';
 
 const Archive = lazy(() => import('@/main/archive/archive'));
 const SubmitJoke = lazy(() => import('@/main/submitJoke/submitJoke'));
@@ -27,6 +28,7 @@ const EnterWall = lazy(() => import('@/main/enterWall/enterWall'));
 export const routes = [
   {
     element: <SeoHead />,
+    HydrateFallback: LoadingFallback,
     children: [
       {
         element: <Snackbars />,

@@ -2,7 +2,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import KeyIcon from "@mui/icons-material/Key";
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Button, Grid } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { getAuthenticationUrl, getSignOutUrl } from "@/assets/endpoints/app/authEndpoints";
 import Profile from "./profile/profile";
 import Security from "./password/password";
@@ -19,7 +19,7 @@ const UserSettings = () => {
 
   useEffect(() => {
     dispatch(loadMyUserProfile());
-  }, []);
+  }, [dispatch]);
 
   const tabs = [
     {
@@ -27,10 +27,10 @@ const UserSettings = () => {
       icon: <PersonIcon />,
       content: (
         <Grid container spacing={2}>
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Email />
           </Grid>
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Profile />
           </Grid>
         </Grid>

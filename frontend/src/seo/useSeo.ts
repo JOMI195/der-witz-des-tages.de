@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router";
 import { useAppSelector } from "@/store";
 import { getJokesWithPicturesPaginated } from "@/store/entities/jokes/jokes.slice";
 import { getArchiveUrl } from "@/assets/endpoints/app/appEndpoints";

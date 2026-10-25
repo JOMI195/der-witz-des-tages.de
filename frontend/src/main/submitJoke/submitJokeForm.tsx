@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/store';
 import { keyframes } from '@emotion/react';
 import { submitJoke } from '@/store/entities/jokes/jokes.actions';
 import { getUser } from '@/store/entities/authentication/authentication.slice';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { getAuthenticationUrl, getSignInUrl } from '@/assets/endpoints/app/authEndpoints';
 
 const submitButtonShakeAnimation = keyframes`
@@ -37,7 +37,7 @@ const SubmitJokeForm = () => {
         initialValues: initialValues,
         validationSchema: validationSchema,
         enableReinitialize: true,
-        onSubmit: async (values: any) => {
+        onSubmit: async (values) => {
             dispatch(submitJoke(values.joke));
             submitJokeForm.resetForm();
         },
@@ -53,7 +53,9 @@ const SubmitJokeForm = () => {
     }, []);
 
     return (
-        <Box position="relative">
+        <Box sx={{
+            position: "relative"
+        }}>
             <Box
                 component='form'
                 id='submit-joke-form'
@@ -68,13 +70,11 @@ const SubmitJokeForm = () => {
                 <Grid
                     container
                     spacing={2}
-                    alignItems={'center'}
-                    justifyContent={isMobile ? 'center' : "flex-end"}
-                >
-                    <Grid
-                        item
-                        xs={12}
-                    >
+                    sx={{
+                        alignItems: 'center',
+                        justifyContent: isMobile ? 'center' : "flex-end"
+                    }}>
+                    <Grid size={12}>
                         <TextField
                             id='joke'
                             name='joke'
@@ -98,19 +98,19 @@ const SubmitJokeForm = () => {
                         <Typography variant="subtitle2">⚠️ Mit der Einsendung von Inhalten überträgst du alle Rechte daran an uns. Wir dürfen die Inhalte nach Belieben verwenden, bearbeiten und veröffentlichen.</Typography>
                     </Grid>
                     <Grid
-                        item
                         container
-                        xs={12}
                         spacing={2}
-                        display={"flex"}
-                        justifyContent={"space-between"}
-                    >
+                        size={12}
+                        sx={{
+                            display: "flex",
+                            justifyContent: "space-between"
+                        }}>
                         <Grid
-                            item
-                            xs={12}
-                            md={6}
                             sx={{ order: { xs: 1, md: 2 }, }}
-                        >
+                            size={{
+                                xs: 12,
+                                md: 6
+                            }}>
                             <Button
                                 type='submit'
                                 fullWidth
@@ -129,11 +129,11 @@ const SubmitJokeForm = () => {
                             </Button>
                         </Grid>
                         <Grid
-                            item
-                            xs={12}
-                            md={6}
                             sx={{ order: { xs: 2, md: 1 }, }}
-                        >
+                            size={{
+                                xs: 12,
+                                md: 6
+                            }}>
                             <Button
                                 type="button"
                                 fullWidth
@@ -163,7 +163,9 @@ const SubmitJokeForm = () => {
                         <Typography variant="h5" component="div" gutterBottom>
                             Anmeldung erforderlich 🔑
                         </Typography>
-                        <Typography variant="body1" color="text.secondary">
+                        <Typography variant="body1" sx={{
+                            color: "text.secondary"
+                        }}>
                             Um einen Witz einzureichen wird ein Nutzerkonto vorrausgesezt. Bitte melde dich an oder registrere dich.
                         </Typography>
                         <Button

@@ -1,5 +1,5 @@
 import { Box, Container, useMediaQuery, useTheme } from "@mui/material";
-import { Outlet, ScrollRestoration } from "react-router-dom";
+import { Outlet, ScrollRestoration } from "react-router";
 import TopAppbar from "./topLayout/topAppBar";
 import Footer from "./bottomLayout/footer";
 import { useAppSelector } from "@/store";

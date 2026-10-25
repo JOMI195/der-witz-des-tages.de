@@ -1,31 +1,22 @@
 import { Middleware } from "redux";
 import http from "@/services/httpService.ts";
 import * as actions from "@/common/utils/constants/api.constants.tsx";
+import { ApiRequestPayload } from "@/common/utils/constants/api.constants.tsx";
 
 interface CacheResponse {
-  data: any;
+  data?: unknown;
   timestamp: number;
 }
 
 interface ApiRequestAction {
   type: string;
-  payload: {
-    url: string;
-    method: string;
-    data?: any;
-    headers?: any;
-    onStart?: string;
-    onSuccess?: string;
-    onError?: string;
-    onStartPayload?: any;
-    onSuccessPayload?: any;
-    onErrorPayload?: any;
-    cacheTime?: number;
-  };
+  payload: ApiRequestPayload;
 }
 
-const isApiRequestAction = (action: any): action is ApiRequestAction => {
-  return action.type === actions.apiRequest.type && action.payload !== undefined;
+const isApiRequestAction = (action: unknown): action is ApiRequestAction => {
+  if (typeof action !== "object" || action === null) return false;
+  const candidate = action as Partial<ApiRequestAction>;
+  return candidate.type === actions.apiRequest.type && candidate.payload !== undefined;
 };
 
 const apiMiddleware: Middleware =
@@ -94,15 +85,16 @@ const apiMiddleware: Middleware =
             });
           }
           return onSuccessPayload ?? response.data;
-        } catch (error: any) {
-          dispatch(actions.apiFailed(error.message));
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          dispatch(actions.apiFailed(message));
           if (onError) {
             dispatch({
               type: onError,
-              payload: onErrorPayload ?? error.message,
+              payload: onErrorPayload ?? message,
             });
           }
-          return onErrorPayload ?? error.message;
+          return onErrorPayload ?? message;
         }
       };
 

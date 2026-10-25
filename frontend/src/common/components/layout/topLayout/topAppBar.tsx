@@ -10,7 +10,7 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { accountMenuItems, appBarMenuItems } from '@/assets/appBarMenu/appBarMenu';
 import { useColorThemeContext } from '@/context/colorTheme/colorThemeContext';
 import { Grid, ListItemIcon, useMediaQuery, useTheme } from '@mui/material';
@@ -88,7 +88,13 @@ function TopAppBar() {
                 }}
             >
                 <Toolbar sx={{ height: "100%" }}>
-                    <Grid container alignItems="center" justifyContent="space-between" sx={{ height: "100%" }}>
+                    <Grid
+                        container
+                        sx={{
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            height: "100%"
+                        }}>
                         {/* logo - md */}
                         {/* <Grid display={{ xs: "none", md: "flex" }} item md={3} alignItems="center" justifyContent="flex-start">
                         <Logo
@@ -102,7 +108,13 @@ function TopAppBar() {
                     </Grid> */}
 
                         {/* links - xs */}
-                        <Grid display={{ xs: "flex", md: "none" }} item xs={8} alignItems="center" justifyContent="flex-start">
+                        <Grid
+                            size={8}
+                            sx={{
+                                display: { xs: "flex", md: "none" },
+                                alignItems: "center",
+                                justifyContent: "flex-start"
+                            }}>
                             <IconButton
                                 size="small"
                                 aria-label="Navigationsmenü öffnen"
@@ -135,14 +147,25 @@ function TopAppBar() {
                                         <ListItemIcon>
                                             <item.icon fontSize="small" />
                                         </ListItemIcon>
-                                        <Typography textAlign="center">{item.name}</Typography>
+                                        <Typography sx={{
+                                            textAlign: "center"
+                                        }}>{item.name}</Typography>
                                     </MenuItem>
                                 ))}
                             </Menu>
                         </Grid>
 
                         {/* right icons - always */}
-                        <Grid display={"flex"} item xs={4} md={12} alignItems="center" justifyContent={isSmallScreen ? "flex-end" : "center"}>
+                        <Grid
+                            size={{
+                                xs: 4,
+                                md: 12
+                            }}
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: isSmallScreen ? "flex-end" : "center"
+                            }}>
                             {!isSmallScreen && appBarMenuItems.map((item) => (
                                 <Button
                                     key={item.name}
@@ -219,7 +242,9 @@ function TopAppBar() {
                                                 <ListItemIcon>
                                                     <item.icon fontSize="small" />
                                                 </ListItemIcon>
-                                                <Typography textAlign="center">{item.name}</Typography>
+                                                <Typography sx={{
+                                                    textAlign: "center"
+                                                }}>{item.name}</Typography>
                                             </MenuItem>
                                         ))}
                                     </Menu>

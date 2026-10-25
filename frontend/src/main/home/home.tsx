@@ -9,7 +9,7 @@ import { landingPageCatchPhrases } from './catchPhrases';
 import AppRating from './appRating';
 import { IJoke } from '@/types';
 import ContentCard from '@/common/components/contentCard';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { getSubmitJokeUrl } from '@/assets/endpoints/app/appEndpoints';
 import Logo from '@/common/components/logo';
 import { formatDateOnly } from '@/common/utils/date/date';
@@ -33,7 +33,7 @@ const jokeOfTheDayPictureAnimation = keyframes`
 
 const Home = () => {
     const dispatch = useAppDispatch();
-    const [catchPhrase, setCatchPhrase] = useState('');
+    const [catchPhrase] = useState(getRandomCatchPhrase);
     const [jokeOfTheDayPictureShouldAnimate, _setJokeOfTheDayPictureShouldAnimate] = useState(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -41,8 +41,7 @@ const Home = () => {
 
     useEffect(() => {
         dispatch(fetchJokeOfTheDay());
-        setCatchPhrase(getRandomCatchPhrase());
-    }, []);
+    }, [dispatch]);
 
     // useEffect(() => {
     //     const interval = setInterval(() => {
@@ -78,20 +77,19 @@ const Home = () => {
             <Grid
                 container
                 spacing={3}
-                alignItems="center"
-                display={"flex"}
-                justifyContent={isMobile ? "center" : "space-between"}
-                sx={{ pb: 3 }}
-            >
+                sx={{
+                    alignItems: "center",
+                    display: "flex",
+                    justifyContent: isMobile ? "center" : "space-between",
+                    pb: 3
+                }}>
                 <Grid
-                    item
-                    xs={12}
                     sx={{
                         textAlign: 'center',
                         mb: isMobile ? 3 : 5,
                         order: { xs: 2, md: 1 }
                     }}
-                >
+                    size={12}>
                     {jokeOfTheDay.text !== "" ? (
                         <TextGradient
                             options={{
@@ -111,8 +109,8 @@ const Home = () => {
                         // still an h1 while loading: the page must never be
                         // without one, in any render state
                         <Box component="h1" sx={{ pb: 1, m: 0 }}>
-                            <Typography variant="h2">{<Skeleton />}</Typography>
-                            <Typography variant="h2">{<Skeleton />}</Typography>
+                            <Typography variant="h2" component="span" sx={{ display: "block" }}>{<Skeleton />}</Typography>
+                            <Typography variant="h2" component="span" sx={{ display: "block" }}>{<Skeleton />}</Typography>
                         </Box>
                     )}
                     <Box
@@ -182,12 +180,15 @@ const Home = () => {
                         </Typography>
                     </Box>
                 </Grid>
-                <Grid item xs={12} md={7}
+                <Grid
                     sx={{
                         textAlign: isMobile ? 'center' : 'left',
                         order: { xs: 3, md: 1 },
                     }}
-                >
+                    size={{
+                        xs: 12,
+                        md: 7
+                    }}>
                     <Card
                         id="newsletterSignUp"
                         elevation={10}
@@ -202,18 +203,27 @@ const Home = () => {
                         </Box>
                         <Box sx={{ mb: 3, fontSize: 'h5.fontSize' }}>
                             Dann melde dich mit deiner Emailadresse bei unserem
-                            <Box fontSize={'h4.fontSize'} component="span" fontWeight='bold'> Newsletter </Box>
+                            <Box
+                                component="span"
+                                sx={{
+                                    fontSize: 'h4.fontSize',
+                                    fontWeight: 'bold'
+                                }}> Newsletter </Box>
                             an und erhalte täglich morgens eine Nachricht mit dem Witz des Tages direkt in dein Postfach 📬
                         </Box>
                         <NewsletterForm />
                     </Card>
                 </Grid>
-                <Grid item xs={12} md={4}
+                <Grid
                     sx={{
                         display: "flex",
                         justifyContent: "center",
                         m: 3,
                         order: { xs: 1, md: 2 }
+                    }}
+                    size={{
+                        xs: 12,
+                        md: 4
                     }}>
                     <Card
                         elevation={10}
@@ -257,17 +267,25 @@ const Home = () => {
                         )}
                     </Card>
                 </Grid>
-                <Grid container item xs={12}
-                    sx={{ order: { xs: 3, md: 3 } }}
-                    display={"flex"}
-                    justifyContent={"center"}
-                    alignItems={"center"}
+                <Grid
+                    container
                     spacing={3}
-                >
-                    <Grid item md={8} sm={12}
-                        display={"flex"}
-                        justifyContent={"center"}
-                    >
+                    size={12}
+                    sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        order: { xs: 3, md: 3 }
+                    }}>
+                    <Grid
+                        size={{
+                            md: 8,
+                            sm: 12
+                        }}
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center"
+                        }}>
                         <Card
                             elevation={10}
                             sx={{
@@ -288,10 +306,16 @@ const Home = () => {
                             <AppRating />
                         </Card>
                     </Grid>
-                    <Grid item md={4} sm={12}
-                        display={"flex"}
-                        justifyContent={"center"}
-                        sx={{ order: { xs: 3, md: 3 } }}>
+                    <Grid
+                        size={{
+                            md: 4,
+                            sm: 12
+                        }}
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            order: { xs: 3, md: 3 }
+                        }}>
                         <ContentCard
                             transform="rotate(-2deg)"
                             backgroundColor={alpha(theme.palette.secondary.main, 0.3)}

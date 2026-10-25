@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import { activateUser } from "@/store/entities/authentication/authentication.actions";
 import {
   getAuthenticationUrl,
@@ -15,7 +15,7 @@ const Activation = () => {
   useEffect(() => {
     navigate(getAuthenticationUrl() + getSignInUrl(), { replace: true });
     dispatch(activateUser({ uid: uid as string, token: token as string }));
-  }, []);
+  }, [dispatch, navigate, token, uid]);
 
   return null;
 };

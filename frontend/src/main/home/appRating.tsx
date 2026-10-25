@@ -51,9 +51,17 @@ const AppRating: React.FC = () => {
             </Box>
 
             <Typography
-                variant="body2" color="text.secondary" textAlign={"center"}
-            >
-                Bringen schon<Box fontSize={'h5.fontSize'} component="span" fontWeight='bold'> 30+ </Box>Nutzer täglich zum lachen 🎉
+                variant="body2"
+                sx={{
+                    color: "text.secondary",
+                    textAlign: "center"
+                }}>
+                Bringen schon<Box
+                component="span"
+                sx={{
+                    fontSize: 'h5.fontSize',
+                    fontWeight: 'bold'
+                }}> 30+ </Box>Nutzer täglich zum lachen 🎉
             </Typography>
         </Box>
     );

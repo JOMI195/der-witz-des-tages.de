@@ -1,11 +1,12 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { ReactNode } from "react";
+import { Navigate, Outlet } from "react-router";
 import { useAppSelector } from "@/store";
 import { getAuthenticationUrl, getSignInUrl } from "@/assets/endpoints/app/authEndpoints";
 import { getUser } from "@/store/entities/authentication/authentication.slice";
 
 interface ProtectedRouteProps {
   redirectPath?: string;
-  children?: any;
+  children?: ReactNode;
 }
 
 const ProtectedRoute = ({

@@ -4,12 +4,13 @@ export interface ICoreUser {
     username: string;
 }
 
-export const isICoreUser = (obj: any): obj is ICoreUser => {
+export const isICoreUser = (obj: unknown): obj is ICoreUser => {
+    if (typeof obj !== 'object' || obj === null) return false;
+    const candidate = obj as ICoreUser;
     return (
-        obj &&
-        typeof obj.id === 'number' &&
-        typeof obj.email === 'string' &&
-        typeof obj.username === 'string'
+        typeof candidate.id === 'number' &&
+        typeof candidate.email === 'string' &&
+        typeof candidate.username === 'string'
     );
 }
 
@@ -18,11 +19,12 @@ export interface ICoreUserCredentials {
     access: string;
 }
 
-export const isICoreUserCredentials = (obj: any): obj is ICoreUserCredentials => {
+export const isICoreUserCredentials = (obj: unknown): obj is ICoreUserCredentials => {
+    if (typeof obj !== 'object' || obj === null) return false;
+    const candidate = obj as ICoreUserCredentials;
     return (
-        obj &&
-        typeof obj.refresh === 'string' &&
-        typeof obj.access === 'string'
+        typeof candidate.refresh === 'string' &&
+        typeof candidate.access === 'string'
     );
 }
 

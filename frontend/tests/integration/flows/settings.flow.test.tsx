@@ -109,7 +109,7 @@ describe('app settings', () => {
     const { user, store } = renderRoute('/settings/app/');
 
     expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeInTheDocument();
-    await user.click(screen.getAllByRole('checkbox')[0]);
+    await user.click(screen.getAllByRole('switch')[0]);
 
     expect(store.getState().ui.settings.design.colorTheme).toBe('dark');
     expect(localStorage.getItem('colorTheme')).toBe('dark');

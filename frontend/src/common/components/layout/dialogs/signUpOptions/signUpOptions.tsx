@@ -8,7 +8,7 @@ import {
     Box,
     useTheme
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import EmailIcon from '@mui/icons-material/Email';
 import PersonIcon from '@mui/icons-material/Person';
 import { getAuthenticationUrl, getSignInUrl } from '@/assets/endpoints/app/authEndpoints';
@@ -72,17 +72,19 @@ const SignUpOptionsDialog: React.FC = () => {
             open={open}
             onClose={closeDialog}
             maxWidth="xs"
-            PaperProps={{
-                sx: {
-                    bgcolor: 'background.default',
-                    p: 1,
+            slotProps={{
+                paper: {
+                    sx: {
+                        bgcolor: 'background.default',
+                        p: 1,
+                    }
                 }
             }}
         >
             <DialogContent>
                 <Grid container spacing={2}>
                     {options.map((option) => (
-                        <Grid item xs={6} key={option.title}>
+                        <Grid key={option.title} size={6}>
                             <Paper
                                 elevation={3}
                                 onClick={() => handleOptionClick(option.path, option.disabled)}

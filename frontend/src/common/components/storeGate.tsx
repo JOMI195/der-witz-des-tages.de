@@ -13,6 +13,7 @@ const StoreGate: React.FC<StoreGateProps> = ({ children }) => {
 
     useEffect(() => {
         localStorageBuildVersionUpdate();
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the version check must run before the app mounts
         setIsGateOpen(_persist.rehydrated);
     }, [_persist.rehydrated]);
 

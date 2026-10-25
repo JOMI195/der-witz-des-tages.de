@@ -25,7 +25,12 @@ const EnterWall = () => {
                     />
                 </Box>
                 <Grid container>
-                    <Grid item xs={12} display={"flex"} justifyContent={"center"}>
+                    <Grid
+                        size={12}
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center"
+                        }}>
                         <ContentCard
                             transform={"rotate(3deg)"}
                             backgroundColor={alpha(theme.palette.primary.main, 0.2)}
