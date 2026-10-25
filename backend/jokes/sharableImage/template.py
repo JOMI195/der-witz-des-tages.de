@@ -1,5 +1,4 @@
 import base64
-import os
 from random import random, uniform, choice
 from typing import Optional, Tuple
 from django.conf import settings
@@ -79,12 +78,7 @@ def generate_social_template(
     """
     Generate an HTML template for a social media card with specified parameters.
     """
-    logo_url = os.path.join(
-        settings.BASE_DIR,
-        "mediafiles",
-        "brand",
-        "witz-des-tages-logo-light-full-transparent.png",
-    )
+    logo_url = settings.BRAND_DIR / "witz-des-tages-logo-light-full-transparent.png"
 
     template = f"""
         <!DOCTYPE html>

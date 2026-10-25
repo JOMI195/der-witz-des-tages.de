@@ -23,6 +23,9 @@ if [ -n "$PRODUCTION" ]; then
   if [ "$PRODUCTION" = "True" ]; then
     echo "PRODUCTION is set to 'True', skipping adding fixtures."
   else
+    echo "Seeding dev data..."
+    python manage.py seed_dev_data
+
     echo "Adding preset jokes..."
     python manage.py load_jokes
 

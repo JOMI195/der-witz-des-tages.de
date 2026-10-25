@@ -84,12 +84,7 @@ def send_django_mail_with_logo(
         to_emails=to_emails,
         images=[
             {
-                "path": os.path.join(
-                    settings.BASE_DIR,
-                    "mediafiles",
-                    "brand",
-                    "witz-des-tages-logo-light-full.png",
-                ),
+                "path": settings.BRAND_DIR / "witz-des-tages-logo-light-full.png",
                 "cid": "logo_image",
                 "template_identifier": "logo_image_cid",
                 "filename": "witz-des-tages-logo.png",

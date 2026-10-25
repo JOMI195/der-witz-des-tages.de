@@ -43,6 +43,8 @@ class ImageStorageTestCase(TestCase):
         self.addCleanup(overridden.disable)
 
         self.media_root = media_root
+        # These cases count jokes; the seeded ones come back with the rollback.
+        Joke.objects.all().delete()
         self.user = get_user_model().objects.create(
             email="test@example.com", username="tester"
         )

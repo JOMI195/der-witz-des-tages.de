@@ -1,0 +1,30 @@
+[
+  {
+    "username": "seed_alice",
+    "email": "seed.alice@der-witz-des-tages.local",
+    "password": "seed-alice-dev-pass1",
+    "is_staff": false,
+    "recieves_newsletter": true
+  },
+  {
+    "username": "seed_bob",
+    "email": "seed.bob@der-witz-des-tages.local",
+    "password": "seed-bob-dev-pass1",
+    "is_staff": false,
+    "recieves_newsletter": false
+  },
+  {
+    "username": "seed_carol",
+    "email": "seed.carol@der-witz-des-tages.local",
+    "password": "seed-carol-dev-pass1",
+    "is_staff": false,
+    "recieves_newsletter": false
+  },
+  {
+    "username": "admin",
+    "email": "seed.admin@der-witz-des-tages.local",
+    "password": "seed-admin-dev-pass1",
+    "is_staff": true,
+    "recieves_newsletter": false
+  }
+]

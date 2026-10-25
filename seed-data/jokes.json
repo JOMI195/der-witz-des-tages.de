@@ -1,0 +1,14 @@
+[
+  {"text": "Was macht ein Pirat am Computer? Er drückt die Enter-Taste.", "created_by": "admin", "weight": 10},
+  {"text": "Treffen sich zwei Magnete. Sagt der eine: Was soll ich heute bloß anziehen?", "created_by": "admin", "weight": 10},
+  {"text": "Was ist rot und schlecht für die Zähne? Ein Ziegelstein.", "created_by": "admin", "weight": 10},
+  {"text": "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.", "created_by": "admin", "weight": 10},
+  {"text": "Was sagt ein Hai, nachdem er einen Surfer gefressen hat? Nett serviert.", "created_by": "admin", "weight": 10},
+  {"text": "Wie nennt man einen Bumerang, der nicht zurückkommt? Stock.", "created_by": "seed_alice", "weight": 40},
+  {"text": "Was ist grün und klopft an die Tür? Ein Klopfsalat.", "created_by": "admin", "weight": 10},
+  {"text": "Was liegt am Strand und spricht undeutlich? Eine Nuschel.", "created_by": "admin", "weight": 10},
+  {"text": "Warum stehen Störche auf einem Bein? Weil sie sonst umfallen würden.", "created_by": "admin", "weight": 10},
+  {"text": "Was macht ein Clown im Büro? Faxen.", "created_by": "seed_bob", "weight": 40},
+  {"text": "Wie heißt der Bruder von Elvis? Elzwo.", "created_by": "admin", "weight": 10},
+  {"text": "Was ist ein Keks unter einem Baum? Ein schattiges Plätzchen.", "created_by": "admin", "weight": 10}
+]

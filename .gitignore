@@ -112,6 +112,7 @@ ENV/
 env.bak/ 
 venv.bak/
 !.env.example
+!.env.test
 
 # mkdocs documentation 
 /site 
@@ -199,3 +200,5 @@ umami_db_data/
 
 # AI
 CLAUDE.md
+# backend test run
+.pytest-seofiles/

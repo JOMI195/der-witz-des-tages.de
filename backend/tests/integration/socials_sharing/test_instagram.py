@@ -26,6 +26,8 @@ PIXEL = (
 class BackfillTestCase(TestCase):
     def setUp(self):
         cache.clear()
+        # These cases count jokes; the seeded ones come back with the rollback.
+        Joke.objects.all().delete()
         self.user = get_user_model().objects.create(
             email="test@example.com", username="tester"
         )
@@ -204,6 +206,8 @@ class BackfillTestCase(TestCase):
 class DailyShareTestCase(TestCase):
     def setUp(self):
         cache.clear()
+        # These cases count jokes; the seeded ones come back with the rollback.
+        Joke.objects.all().delete()
         self.user = get_user_model().objects.create(
             email="daily@example.com", username="daily"
         )

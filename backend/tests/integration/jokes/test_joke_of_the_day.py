@@ -1,0 +1,158 @@
+from unittest.mock import MagicMock, patch
+
+import pytest
+from django.core.exceptions import ValidationError
+
+from jokes.joke_of_the_day.joke_of_the_day import (
+    get_joke_of_the_day,
+    get_latest_joke_of_the_day,
+)
+from jokes.joke_picture.image import generate_image_content
+from jokes.joke_picture.prompt import generateJokePicturePrompt
+from jokes.models import Joke, JokeOfTheDay, JokePicture, SubmittedJoke
+from jokes.tasks import (
+    create_joke_picture,
+    create_shareable_image,
+    get_allready_created_joke_of_the_day,
+    select_joke_of_the_day,
+)
+from tests.support import seed
+from tests.support.factories import JokeFactory, SubmittedJokeFactory
+from tests.support.helpers.images import image_bytes
+
+pytestmark = pytest.mark.django_db
+
+
+class TestSelection:
+    def test_prefers_jokes_that_were_never_picked(self):
+        used = set(JokeOfTheDay.objects.values_list("joke_id", flat=True))
+
+        for _ in range(20):
+            assert get_joke_of_the_day().id not in used
+
+    def test_falls_back_to_all_jokes_once_every_joke_was_picked(self):
+        for joke in Joke.objects.exclude(joke_of_the_day__isnull=False):
+            JokeOfTheDay.objects.create(joke=joke)
+
+        assert get_joke_of_the_day() in Joke.objects.all()
+
+    def test_raises_without_any_joke(self):
+        JokeOfTheDay.objects.all().delete()
+        Joke.objects.all().delete()
+
+        with pytest.raises(ValueError):
+            get_joke_of_the_day()
+
+    def test_weight_decides(self):
+        unused = Joke.objects.exclude(joke_of_the_day__isnull=False)
+        favourite = unused.first()
+        unused.exclude(pk=favourite.pk).update(joke_of_the_day_selection_weight=1)
+        Joke.objects.filter(pk=favourite.pk).update(joke_of_the_day_selection_weight=100)
+
+        picks = [get_joke_of_the_day().pk for _ in range(50)]
+
+        assert picks.count(favourite.pk) > 25
+
+    def test_latest_is_the_newest_entry(self):
+        assert get_latest_joke_of_the_day().joke.text == seed.latest_joke_of_the_day()["text"]
+
+    def test_select_task_records_the_pick(self):
+        before = JokeOfTheDay.objects.count()
+
+        result = select_joke_of_the_day()
+
+        assert JokeOfTheDay.objects.count() == before + 1
+        assert get_latest_joke_of_the_day().joke_id == result["joke_id"]
+
+    def test_already_created_task_returns_a_joke_with_picture(self):
+        result = get_allready_created_joke_of_the_day()
+
+        assert JokePicture.objects.filter(joke_id=result["joke_id"]).exists()
+
+    def test_already_created_task_raises_without_pictures(self):
+        JokePicture.objects.all().delete()
+
+        with pytest.raises(ValueError):
+            get_allready_created_joke_of_the_day()
+
+
+class TestPictureGeneration:
+    def test_prompt_asks_openai_about_the_joke(self):
+        completion = MagicMock()
+        completion.choices[0].message.content = "the representation shows a cat"
+
+        with patch("jokes.joke_picture.prompt.OpenAI") as openai:
+            openai.return_value.chat.completions.create.return_value = completion
+            prompt = generateJokePicturePrompt("Was ist grün?")
+
+        assert prompt == "the representation shows a cat"
+        sent = openai.return_value.chat.completions.create.call_args.kwargs
+        assert "Was ist grün?" in sent["messages"][0]["content"]
+
+    def test_image_api_answer_is_decoded(self):
+        import base64
+
+        response = MagicMock(status_code=200)
+        response.json.return_value = {"image": base64.b64encode(b"jpeg").decode()}
+
+        with patch("jokes.joke_picture.image.requests.post", return_value=response):
+            assert generate_image_content("a cat") == b"jpeg"
+
+    def test_image_api_error_raises(self):
+        with patch(
+            "jokes.joke_picture.image.requests.post",
+            return_value=MagicMock(status_code=500),
+        ):
+            with pytest.raises(ValueError):
+                generate_image_content("a cat")
+
+    def test_task_stores_the_picture_with_variants(self, media_root):
+        joke = JokeFactory()
+
+        with (
+            patch(
+                "jokes.joke_picture.joke_picture.generateJokePicturePrompt",
+                return_value="prompt",
+            ),
+            patch(
+                "jokes.joke_picture.joke_picture.generate_image_content",
+                return_value=image_bytes(size=(900, 900)),
+            ),
+        ):
+            result = create_joke_picture({"joke_id": joke.id})
+
+        assert result == {"joke_id": joke.id}
+        picture = JokePicture.objects.get(joke=joke)
+        stored = list((media_root / picture.image.name).parent.iterdir())
+        assert len(stored) == 4
+
+    def test_shareable_image_task_screenshots_the_latest_joke(self, media_root):
+        with patch(
+            "jokes.tasks.capture_screenshot", return_value=image_bytes(size=(54, 54))
+        ) as screenshot:
+            create_shareable_image()
+
+        latest = get_latest_joke_of_the_day().joke
+        assert latest.text in screenshot.call_args.args[0]
+        latest.shareable_image.refresh_from_db()
+        assert (media_root / latest.shareable_image.image.name).exists()
+
+
+class TestSubmittedJokes:
+    def test_approving_creates_a_joke_and_removes_the_submission(self):
+        submitted = SubmittedJokeFactory(text="Ein völlig neuer Witz über Kekse")
+
+        submitted.is_approved = True
+        submitted.save()
+
+        joke = Joke.objects.get(text="Ein völlig neuer Witz über Kekse")
+        assert joke.joke_of_the_day_selection_weight == 40
+        assert not SubmittedJoke.objects.filter(pk=submitted.pk).exists()
+
+    def test_approving_a_near_duplicate_is_refused(self):
+        existing = seed.jokes()[0]["text"]
+        submitted = SubmittedJokeFactory(text=existing + "!")
+
+        submitted.is_approved = True
+        with pytest.raises(ValidationError):
+            submitted.save()

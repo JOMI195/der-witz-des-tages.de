@@ -161,12 +161,16 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Media files
 MEDIA_URL = "/api/media/"
-MEDIA_ROOT = BASE_DIR / "mediafiles"
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "mediafiles"))
 
 # Prerendered, crawlable HTML written by the seo app and served by nginx.
 # The directory is a volume shared with the nginx container.
 SEO_DIR = BASE_DIR / "seofiles"
 SITE_ORIGIN = os.environ.get("DOMAIN", "https://www.der-witz-des-tages.de")
+
+SEED_DATA_DIR = Path(os.environ.get("SEED_DATA_DIR", BASE_DIR.parent / "seed-data"))
+
+BRAND_DIR = Path(os.environ.get("BRAND_DIR", BASE_DIR / "mediafiles" / "brand"))
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
@@ -270,7 +274,7 @@ EMAIL_HOST = os.environ.get("EMAIL_HOST")
 EMAIL_PORT = os.environ.get("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
-EMAIL_USE_TLS = True
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
 EMAIL_USE_SSL = False
 
 DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_HOST_USER")
