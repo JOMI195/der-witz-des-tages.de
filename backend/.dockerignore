@@ -1,2 +1,9 @@
 env/
+.venv/
+**/__pycache__/
+**/*.pyc
 celerybeat-schedule
+.pytest-mediafiles/
+.pytest-seofiles/
+.pytest_cache/
+.coverage
