@@ -22,7 +22,9 @@ const PrivacyPolicy = lazy(() => import('@/main/legals/privacyPolicy'));
 const Impressum = lazy(() => import('@/main/legals/impressum'));
 const EnterWall = lazy(() => import('@/main/enterWall/enterWall'));
 
-const Routing = createBrowserRouter([
+// Exported so tests can mount the real route tree with createMemoryRouter.
+// eslint-disable-next-line react-refresh/only-export-components
+export const routes = [
   {
     element: <SeoHead />,
     children: [
@@ -90,6 +92,8 @@ const Routing = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+const Routing = createBrowserRouter(routes);
 
 export default Routing;

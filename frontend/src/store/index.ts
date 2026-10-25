@@ -3,16 +3,11 @@ import { ThunkDispatch } from 'redux-thunk';
 import { Action } from 'redux';
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import apiMiddleware from "./middleware/api";
+import { serializableCheckOptions } from "./setupStore";
 import {
   persistStore,
   persistReducer,
   PersistConfig,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
   createMigrate,
   PersistedState,
 } from 'redux-persist';
@@ -35,9 +30,7 @@ export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER, "api/request"],
-      },
+      serializableCheck: serializableCheckOptions,
     }).concat(apiMiddleware),
 });
 
