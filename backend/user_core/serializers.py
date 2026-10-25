@@ -1,6 +1,7 @@
-from user_accounts.serializers import AccountRetrieveSerializer
 from djoser.serializers import UserCreateSerializer as BaseUserCreateSerializer
 from djoser.serializers import UserSerializer as BaseUserSerializer
+
+from user_accounts.serializers import AccountRetrieveSerializer
 
 from .models import User
 

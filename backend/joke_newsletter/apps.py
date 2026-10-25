@@ -6,4 +6,4 @@ class JokeNewsletterConfig(AppConfig):
     name = "joke_newsletter"
 
     def ready(self):
-        import joke_newsletter.signals
+        import joke_newsletter.signals  # noqa: F401

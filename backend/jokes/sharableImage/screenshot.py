@@ -1,9 +1,8 @@
-from typing import Optional
 import requests
-from playwright.sync_api import sync_playwright, Browser, Page
+from playwright.sync_api import Browser, Page, sync_playwright
 
 
-def get_chrome_browser_endpoint() -> Optional[str]:
+def get_chrome_browser_endpoint() -> str | None:
     """
     Retrieve the Chrome browser WebSocket endpoint for remote debugging.
     """
@@ -18,11 +17,11 @@ def get_chrome_browser_endpoint() -> Optional[str]:
         endpoint = response.json()["webSocketDebuggerUrl"]
         return endpoint.replace("0.0.0.0", "chrome")
 
-    except (requests.RequestException, KeyError) as e:
+    except (requests.RequestException, KeyError):
         return None
 
 
-def capture_screenshot(html_content: str) -> Optional[bytes]:
+def capture_screenshot(html_content: str) -> bytes | None:
     """
     Capture a screenshot of the given HTML content.
     """
@@ -48,5 +47,5 @@ def capture_screenshot(html_content: str) -> Optional[bytes]:
             finally:
                 browser.close()
 
-    except Exception as e:
+    except Exception:
         return None

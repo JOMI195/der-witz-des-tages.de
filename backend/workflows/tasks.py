@@ -1,14 +1,15 @@
-from config.celery import celery
 from celery import chain
+
+from config.celery import celery
+from joke_newsletter.tasks import send_newsletter
 from jokes.tasks import (
     create_joke_picture,
     create_shareable_image,
     get_allready_created_joke_of_the_day,
     select_joke_of_the_day,
 )
-from joke_newsletter.tasks import send_newsletter
-from socials_sharing.tasks import share_on_socials
 from seo.tasks import render_seo_pages
+from socials_sharing.tasks import share_on_socials
 
 
 @celery.task

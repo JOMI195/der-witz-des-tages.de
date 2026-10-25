@@ -18,7 +18,9 @@ def latest_joke():
 
 def test_sends_the_joke_to_every_active_reciever(mailoutbox):
     active = set(
-        NewsletterReciever.objects.filter(is_active=True).values_list("email", flat=True)
+        NewsletterReciever.objects.filter(is_active=True).values_list(
+            "email", flat=True
+        )
     )
 
     result = send_newsletter({"joke_id": latest_joke().id})

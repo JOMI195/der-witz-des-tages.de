@@ -1,5 +1,4 @@
 from config.celery import celery
-
 from seo.render import render_all
 
 

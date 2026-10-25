@@ -1,16 +1,17 @@
-from rest_framework import viewsets, status
-from config.throttles import BurstRateThrottle, SustainedRateThrottle
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAdminUser
 
-from .models import NewsletterReciever
-from .serializers import NewsletterRecieverSerializer
+from config.throttles import BurstRateThrottle, SustainedRateThrottle
+
 from .email import (
     send_newsletter_reciever_activation_email,
     send_newsletter_reciever_confirmation_email,
 )
+from .models import NewsletterReciever
+from .serializers import NewsletterRecieverSerializer
 
 
 class NewsletterRecieverViewSet(viewsets.ModelViewSet):
@@ -36,7 +37,7 @@ class NewsletterRecieverViewSet(viewsets.ModelViewSet):
 
             try:
                 send_newsletter_reciever_activation_email(reciever)
-            except:
+            except Exception:
                 return Response(
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     data={"error": "Failed to send activation email"},
@@ -52,7 +53,7 @@ class NewsletterRecieverViewSet(viewsets.ModelViewSet):
 
         try:
             send_newsletter_reciever_activation_email(reciever)
-        except:
+        except Exception:
             reciever.delete()
             return Response(
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

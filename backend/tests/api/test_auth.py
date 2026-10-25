@@ -28,7 +28,10 @@ def register(client, email="new.user@der-witz-des-tages.local", username="neulin
 
 
 def activation_payload(user):
-    return {"uid": encode_uid(user.pk), "token": default_token_generator.make_token(user)}
+    return {
+        "uid": encode_uid(user.pk),
+        "token": default_token_generator.make_token(user),
+    }
 
 
 class TestRegistration:
@@ -75,7 +78,9 @@ class TestRegistration:
         user = User.objects.get(email="new.user@der-witz-des-tages.local")
         mailoutbox.clear()
 
-        response = client.post(f"{USERS}activation/", activation_payload(user), format="json")
+        response = client.post(
+            f"{USERS}activation/", activation_payload(user), format="json"
+        )
 
         assert response.status_code == 204
         user.refresh_from_db()
@@ -107,7 +112,9 @@ class TestJwt:
         email, password = seed.credentials(seed.ALICE)
 
         response = client.post(
-            "/api/auth/jwt/create/", {"email": email, "password": password}, format="json"
+            "/api/auth/jwt/create/",
+            {"email": email, "password": password},
+            format="json",
         )
 
         assert response.status_code == 200
@@ -250,7 +257,9 @@ class TestDeleteMe:
         carol.delete(ME, {"password": password}, format="json")
 
         response = client.post(
-            "/api/auth/jwt/create/", {"email": email, "password": password}, format="json"
+            "/api/auth/jwt/create/",
+            {"email": email, "password": password},
+            format="json",
         )
 
         assert response.status_code == 401
@@ -308,7 +317,9 @@ class TestPasswords:
         user.refresh_from_db()
         assert user.check_password(STRONG_PASSWORD)
 
-    def test_reset_password_for_an_unknown_email_does_not_leak(self, client, mailoutbox):
+    def test_reset_password_for_an_unknown_email_does_not_leak(
+        self, client, mailoutbox
+    ):
         response = client.post(
             f"{USERS}reset_password/",
             {"email": "nobody@der-witz-des-tages.local"},

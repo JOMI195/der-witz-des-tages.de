@@ -1,22 +1,21 @@
-from django.shortcuts import get_object_or_404
-from rest_framework.response import Response
-from rest_framework import viewsets, status
+from drf_spectacular.utils import extend_schema
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
-from django.core.files.storage import default_storage
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+
+from config.throttles import BurstRateThrottle, SustainedRateThrottle
 from jokes.joke_of_the_day.joke_of_the_day import get_latest_joke_of_the_day
 from jokes.tasks import create_shareable_image
-from config.throttles import BurstRateThrottle, SustainedRateThrottle
 
-from .models import Joke, JokeOfTheDay
+from .models import Joke
 from .serializers import (
-    JokeRetrieveSerializer,
     JokeCreateSerializer,
+    JokeRetrieveSerializer,
     SubmittedJokeCreateSerializer,
     SubmittedJokeRetrieveSerializer,
 )
-from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import action
-from rest_framework.permissions import IsAdminUser, AllowAny, IsAuthenticated
 
 
 class JokePagination(PageNumberPagination):
@@ -137,10 +136,10 @@ class JokeViewSet(viewsets.ModelViewSet):
             serializer = JokeRetrieveSerializer(page, many=True)
             return paginator.get_paginated_response(serializer.data)
 
-        except Exception as e:
+        except Exception:
             return Response(
                 # {"detail": f"Error retrieving jokes: {str(e)}"},
-                {"detail": f"Error retrieving jokes"},
+                {"detail": "Error retrieving jokes"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 

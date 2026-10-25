@@ -1,7 +1,6 @@
 import io
 import logging
 import os
-from typing import Dict, List, Optional
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -18,7 +17,12 @@ WEB_VARIANTS = [
 
 # Email clients (Outlook, Windows Mail) do not render WebP, so the newsletter
 # gets a JPEG variant instead of the full size original.
-EMAIL_VARIANT = ("w800.jpg", 800, "JPEG", {"quality": 82, "optimize": True, "progressive": True})
+EMAIL_VARIANT = (
+    "w800.jpg",
+    800,
+    "JPEG",
+    {"quality": 82, "optimize": True, "progressive": True},
+)
 
 ALL_VARIANTS = WEB_VARIANTS + [EMAIL_VARIANT]
 
@@ -29,7 +33,7 @@ def variant_name(image_name: str, suffix: str) -> str:
     return f"{base}_{suffix}"
 
 
-def variant_names(image_name: str) -> List[str]:
+def variant_names(image_name: str) -> list[str]:
     return [variant_name(image_name, suffix) for suffix, _, _, _ in ALL_VARIANTS]
 
 
@@ -46,21 +50,23 @@ def _directory_writable(image_name: str) -> bool:
     return os.access(directory, os.W_OK)
 
 
-def _image_name(image_field) -> Optional[str]:
+def _image_name(image_field) -> str | None:
     """Accepts a FieldFile or the stored name, so cleanup can work without an instance."""
     if isinstance(image_field, str):
         return image_field or None
     return getattr(image_field, "name", None) or None
 
 
-def generate_variants(image_field: FieldFile, overwrite: bool = False) -> Dict[str, str]:
+def generate_variants(
+    image_field: FieldFile, overwrite: bool = False
+) -> dict[str, str]:
     """
     Writes the resized variants next to the original.
 
     Never raises: a missing variant degrades to the original everywhere it is
     consumed, and must not break the daily joke workflow.
     """
-    created: Dict[str, str] = {}
+    created: dict[str, str] = {}
     image_name = _image_name(image_field)
 
     if not image_name or not default_storage.exists(image_name):
@@ -130,15 +136,23 @@ def delete_variants(image_field: FieldFile) -> None:
             logger.exception("Could not delete variant %s", name)
 
 
-def variant_urls(image_field: FieldFile) -> Dict[str, Optional[str]]:
+def variant_urls(image_field: FieldFile) -> dict[str, str | None]:
     """URLs for the API, keyed the way the frontend consumes them."""
     image_name = _image_name(image_field)
-    urls: Dict[str, Optional[str]] = {"w400_webp": None, "w800_webp": None, "w800_jpg": None}
+    urls: dict[str, str | None] = {
+        "w400_webp": None,
+        "w800_webp": None,
+        "w800_jpg": None,
+    }
 
     if not image_name:
         return urls
 
-    for suffix, key in (("w400.webp", "w400_webp"), ("w800.webp", "w800_webp"), ("w800.jpg", "w800_jpg")):
+    for suffix, key in (
+        ("w400.webp", "w400_webp"),
+        ("w800.webp", "w800_webp"),
+        ("w800.jpg", "w800_jpg"),
+    ):
         name = variant_name(image_name, suffix)
         if default_storage.exists(name):
             urls[key] = default_storage.url(name)

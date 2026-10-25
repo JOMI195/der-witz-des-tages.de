@@ -8,7 +8,9 @@ from socials_sharing.models import InstagramShare
 
 
 class Command(BaseCommand):
-    help = "Reposts jokes of the day that were missed while Instagram sharing was broken."
+    help = (
+        "Reposts jokes of the day that were missed while Instagram sharing was broken."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -71,9 +73,7 @@ class Command(BaseCommand):
         self.stdout.write(f"daily cap:          {backfill.daily_cap()}")
         self.stdout.write(f"posted last 24h:    {backfill.posted_last_24h()}")
         self.stdout.write(f"remaining today:    {backfill.remaining_budget()}")
-        self.stdout.write(
-            f"cooldown:           {backfill.cooldown_until() or 'none'}"
-        )
+        self.stdout.write(f"cooldown:           {backfill.cooldown_until() or 'none'}")
         self.stdout.write(
             f"feed shares total:  "
             f"{InstagramShare.objects.filter(kind=InstagramShare.FEED).count()}"

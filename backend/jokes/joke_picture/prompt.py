@@ -1,4 +1,5 @@
 import os
+
 from openai import OpenAI
 
 
@@ -6,9 +7,7 @@ def generateJokePicturePrompt(promptContent: str) -> str:
     MODEL = "gpt-4o"
     client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
-    prompt = 'Give a visual representation in two detailed sentences of the following german joke: "{promptContent}". Start your answer with: the representation shows . Also do not include written text, names or speech bubbles in the answer.'.format(
-        promptContent=promptContent
-    )
+    prompt = f'Give a visual representation in two detailed sentences of the following german joke: "{promptContent}". Start your answer with: the representation shows . Also do not include written text, names or speech bubbles in the answer.'
 
     response = client.chat.completions.create(
         model=MODEL,

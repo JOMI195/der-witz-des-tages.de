@@ -51,7 +51,9 @@ def test_full_workflow_runs_every_step_in_order(outside_world, mailoutbox):
 def test_email_only_workflow_resends_an_existing_joke(outside_world, mailoutbox):
     before = JokeOfTheDay.objects.count()
 
-    joke_of_the_day_email_only_workflow_specific(["seed.newsletter.active@der-witz-des-tages.local"])
+    joke_of_the_day_email_only_workflow_specific(
+        ["seed.newsletter.active@der-witz-des-tages.local"]
+    )
 
     assert JokeOfTheDay.objects.count() == before
     assert [mail.to for mail in mailoutbox] == [

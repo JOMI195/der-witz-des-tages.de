@@ -1,8 +1,9 @@
 import random
-from typing import Optional
-from django.db.models import Sum
-from jokes.models import Joke, JokeOfTheDay
+
 from django.core.exceptions import ObjectDoesNotExist
+from django.db.models import Sum
+
+from jokes.models import Joke, JokeOfTheDay
 
 
 def get_joke_of_the_day() -> Joke:
@@ -46,7 +47,7 @@ def create_joke_of_the_day_entry(joke: Joke):
     JokeOfTheDay.objects.create(joke=joke)
 
 
-def get_latest_joke_of_the_day() -> Optional[JokeOfTheDay]:
+def get_latest_joke_of_the_day() -> JokeOfTheDay | None:
     """
     Retrieve the latest joke of the day.
 

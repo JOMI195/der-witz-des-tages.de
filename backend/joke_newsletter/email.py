@@ -1,5 +1,7 @@
 import os
+
 from django.conf import settings
+
 from appEmail.tasks import send_django_mail_with_logo
 
 from .models import NewsletterReciever

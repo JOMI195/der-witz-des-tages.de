@@ -6,4 +6,4 @@ class UserAccountsConfig(AppConfig):
     name = "user_accounts"
 
     def ready(self):
-        import user_accounts.signals
+        import user_accounts.signals  # noqa: F401

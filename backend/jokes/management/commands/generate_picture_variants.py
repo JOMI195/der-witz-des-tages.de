@@ -56,9 +56,13 @@ class Command(BaseCommand):
                 else:
                     failed += 1
                     self.stderr.write(f"no variants generated for {label}")
-            except Exception as error:  # keep going, one bad file must not abort the run
+            except (
+                Exception
+            ) as error:  # keep going, one bad file must not abort the run
                 failed += 1
                 self.stderr.write(f"failed for {label}: {error}")
 
         summary = f"created {created} / skipped {skipped} / failed {failed}"
-        self.stdout.write(self.style.SUCCESS(summary) if not failed else self.style.WARNING(summary))
+        self.stdout.write(
+            self.style.SUCCESS(summary) if not failed else self.style.WARNING(summary)
+        )

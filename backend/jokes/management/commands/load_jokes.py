@@ -1,9 +1,11 @@
 import codecs
 import os
-from django.core.management.base import BaseCommand
-from jokes.models import Joke
-from django.contrib.auth import get_user_model
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand
+
+from jokes.models import Joke
 
 
 class Command(BaseCommand):

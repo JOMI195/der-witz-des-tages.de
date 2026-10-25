@@ -206,21 +206,32 @@ class BackfillJokeOfTheDayMediaTests(ImageStorageTestCase):
     def setUp(self):
         super().setUp()
         JokeOfTheDay.objects.create(joke=self.joke)
-        self.untouched_joke = Joke.objects.create(text="Nie Witz des Tages", created_by=self.user)
+        self.untouched_joke = Joke.objects.create(
+            text="Nie Witz des Tages", created_by=self.user
+        )
 
     def backfill(self, *args, screenshot_fails: bool = False) -> str:
         """Stubs the image API, the html template and the headless browser."""
         output = StringIO()
-        with patch(
-            f"{COMMAND}.get_or_create_joke_picture",
-            side_effect=lambda joke: save_image_to_model(joke=joke, image_data=jpeg_bytes()),
-        ), patch(
-            f"{COMMAND}.get_shareable_image_html_template", return_value="<html></html>"
-        ), patch(
-            f"{COMMAND}.capture_screenshot",
-            return_value=None if screenshot_fails else jpeg_bytes(),
+        with (
+            patch(
+                f"{COMMAND}.get_or_create_joke_picture",
+                side_effect=lambda joke: save_image_to_model(
+                    joke=joke, image_data=jpeg_bytes()
+                ),
+            ),
+            patch(
+                f"{COMMAND}.get_shareable_image_html_template",
+                return_value="<html></html>",
+            ),
+            patch(
+                f"{COMMAND}.capture_screenshot",
+                return_value=None if screenshot_fails else jpeg_bytes(),
+            ),
         ):
-            call_command("backfill_joke_of_the_day_media", *args, stdout=output, stderr=output)
+            call_command(
+                "backfill_joke_of_the_day_media", *args, stdout=output, stderr=output
+            )
         return output.getvalue()
 
     def test_dry_run_reports_without_creating_anything(self):
@@ -244,7 +255,9 @@ class BackfillJokeOfTheDayMediaTests(ImageStorageTestCase):
         self.backfill()
 
         self.assertFalse(JokePicture.objects.filter(joke=self.untouched_joke).exists())
-        self.assertFalse(ShareableImage.objects.filter(joke=self.untouched_joke).exists())
+        self.assertFalse(
+            ShareableImage.objects.filter(joke=self.untouched_joke).exists()
+        )
 
     def test_generates_only_the_missing_variants(self):
         picture = save_image_to_model(joke=self.joke, image_data=jpeg_bytes())

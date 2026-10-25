@@ -1,9 +1,10 @@
 import base64
-from random import random, uniform, choice
-from typing import Optional, Tuple
+from random import choice, random, uniform
+
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db.models import ImageField
+
 from jokes.models import Joke
 
 
@@ -33,7 +34,7 @@ def get_shareable_image_html_template(joke: Joke, image_field: ImageField) -> st
     return html_content
 
 
-def get_random_rotations() -> Tuple[float, float]:
+def get_random_rotations() -> tuple[float, float]:
     """
     Generate random rotation values for the image and card.
 
@@ -49,7 +50,7 @@ def get_random_rotations() -> Tuple[float, float]:
     return image_rotation, card_rotation
 
 
-def get_random_color(color_list: Optional[list] = None) -> str:
+def get_random_color(color_list: list | None = None) -> str:
     """
     Select a random color from the provided list or default colors.
 
@@ -167,9 +168,9 @@ def generate_social_template(
                         <div class="logo-container">
                             <img class="logo" src="data:image/jpeg;base64,{get_base64_image_from_url(logo_url)}" alt="Logo">
                         </div>
-                        
+
                         <img class="main-image" src="data:image/jpeg;base64,{get_base64_image_from_imagefield(image_field)}" alt="Main content image">
-                        
+
                         <div class="text-card">
                             <p class="text-content">
                                 {joke}

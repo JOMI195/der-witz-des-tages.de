@@ -7,7 +7,9 @@ from jokes.sharableImage import screenshot
 
 def test_endpoint_is_rewritten_to_the_chrome_service():
     response = MagicMock()
-    response.json.return_value = {"webSocketDebuggerUrl": "ws://0.0.0.0:9222/devtools/x"}
+    response.json.return_value = {
+        "webSocketDebuggerUrl": "ws://0.0.0.0:9222/devtools/x"
+    }
 
     with patch("jokes.sharableImage.screenshot.requests.get", return_value=response):
         assert screenshot.get_chrome_browser_endpoint() == "ws://chrome:9222/devtools/x"
@@ -28,7 +30,9 @@ def test_screenshot_is_taken_over_cdp_and_the_browser_closed():
     page.screenshot.return_value = b"png"
 
     with (
-        patch("jokes.sharableImage.screenshot.sync_playwright", return_value=playwright),
+        patch(
+            "jokes.sharableImage.screenshot.sync_playwright", return_value=playwright
+        ),
         patch(
             "jokes.sharableImage.screenshot.get_chrome_browser_endpoint",
             return_value="ws://chrome:9222/x",
@@ -42,7 +46,9 @@ def test_screenshot_is_taken_over_cdp_and_the_browser_closed():
 
 def test_no_chrome_means_no_screenshot():
     with (
-        patch("jokes.sharableImage.screenshot.sync_playwright", return_value=MagicMock()),
+        patch(
+            "jokes.sharableImage.screenshot.sync_playwright", return_value=MagicMock()
+        ),
         patch(
             "jokes.sharableImage.screenshot.get_chrome_browser_endpoint",
             return_value=None,

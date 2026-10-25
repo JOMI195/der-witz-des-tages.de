@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from .models import Joke, JokeOfTheDay, JokePicture, SubmittedJoke
+
 from jokes.joke_picture.variants import variant_urls
+
+from .models import Joke, JokePicture, SubmittedJoke
 
 
 class JokePictureSerializer(serializers.ModelSerializer):

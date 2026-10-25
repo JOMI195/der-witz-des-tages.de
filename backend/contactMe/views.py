@@ -1,13 +1,14 @@
 from django.conf import settings
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import AllowAny
-from rest_framework.views import APIView
-from config.throttles import SustainedRateThrottle
-from config.throttles import BurstRateThrottle
-from .serializers import ContactMeSerializer
 from django.core.mail import send_mail
 from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from config.throttles import BurstRateThrottle, SustainedRateThrottle
+
+from .serializers import ContactMeSerializer
 
 
 class ContactMeView(APIView):

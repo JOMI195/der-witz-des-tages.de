@@ -1,7 +1,7 @@
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from django.urls import path, include
-from .views import AccountsViewSet
 
+from .views import AccountsViewSet
 
 router = DefaultRouter()
 router.register(r"accounts", AccountsViewSet, basename="accounts")

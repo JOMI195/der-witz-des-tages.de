@@ -1,18 +1,20 @@
+import os
 from copy import copy
-from django.utils import timezone
-from datetime import timedelta
-from django.conf import settings
-from datetime import date
+from datetime import date, timedelta
+
 from celery import group
 from celery.exceptions import SoftTimeLimitExceeded
-import os
+from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+
 from appEmail.tasks import send_django_mail_with_logo
+from config.celery import celery
 from jokes.joke_picture.variants import email_variant_path
 from jokes.models import Joke, JokePicture
+
 from .models import NewsletterReciever
-from config.celery import celery
-from django.shortcuts import get_object_or_404
 
 
 @celery.task(bind=True, max_retries=3, soft_time_limit=30)
@@ -37,7 +39,7 @@ def send_newsletter(joke_data, recipient_emails=None, batch_delay=5):
     try:
         joke_picture: JokePicture = joke.joke_picture
     except ObjectDoesNotExist:
-        raise ValueError("Selected joke does not have an associated picture.")
+        raise ValueError("Selected joke does not have an associated picture.") from None
 
     context = {
         "joke": joke.text,

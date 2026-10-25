@@ -11,8 +11,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from jokes.models import Joke, JokeOfTheDay, ShareableImage
-from socials_sharing import backfill
-from socials_sharing import tasks
+from socials_sharing import backfill, tasks
 from socials_sharing.instagram import instagram
 from socials_sharing.models import InstagramShare
 
@@ -143,7 +142,7 @@ class BackfillTestCase(TestCase):
 
         with patch("socials_sharing.backfill.login_user_to_instagram") as login:
             login.return_value.photo_upload.side_effect = Exception("467")
-            with self.assertRaises(Exception):
+            with self.assertRaisesRegex(Exception, "467"):
                 backfill.post_next(since=date(2026, 2, 3))
 
         self.assertTrue(backfill.in_cooldown())

@@ -1,6 +1,7 @@
-import os
-import requests
 import base64
+import os
+
+import requests
 
 
 def generate_image_content(promptContent: str) -> bytes:
@@ -17,7 +18,7 @@ def generate_image_content(promptContent: str) -> bytes:
     }
 
     generation_data = {
-        "prompt": "{promtContent}".format(promtContent=promptContent),
+        "prompt": f"{promptContent}",
         "style": "art",
         "aspect_ratio": "1:1",
         "response_format": "b64",

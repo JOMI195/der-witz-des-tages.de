@@ -54,7 +54,9 @@ class Command(BaseCommand):
     def _referenced_names(self) -> set:
         referenced = set()
 
-        for name in JokePicture.objects.exclude(image="").values_list("image", flat=True):
+        for name in JokePicture.objects.exclude(image="").values_list(
+            "image", flat=True
+        ):
             referenced.add(name)
             referenced.update(variant_names(name))
 
@@ -72,7 +74,9 @@ class Command(BaseCommand):
             for current, _, filenames in os.walk(root):
                 for filename in sorted(filenames):
                     path = os.path.join(current, filename)
-                    name = os.path.relpath(path, settings.MEDIA_ROOT).replace(os.sep, "/")
+                    name = os.path.relpath(path, settings.MEDIA_ROOT).replace(
+                        os.sep, "/"
+                    )
                     if name not in referenced:
                         orphaned.append(path)
 
@@ -89,7 +93,8 @@ class Command(BaseCommand):
                     continue
 
                 keeps_a_file = any(
-                    os.path.join(current, name) not in doomed_files for name in filenames
+                    os.path.join(current, name) not in doomed_files
+                    for name in filenames
                 )
                 keeps_a_dir = any(
                     os.path.join(current, name) not in empty for name in dirnames

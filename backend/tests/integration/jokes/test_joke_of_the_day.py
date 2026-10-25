@@ -47,14 +47,19 @@ class TestSelection:
         unused = Joke.objects.exclude(joke_of_the_day__isnull=False)
         favourite = unused.first()
         unused.exclude(pk=favourite.pk).update(joke_of_the_day_selection_weight=1)
-        Joke.objects.filter(pk=favourite.pk).update(joke_of_the_day_selection_weight=100)
+        Joke.objects.filter(pk=favourite.pk).update(
+            joke_of_the_day_selection_weight=100
+        )
 
         picks = [get_joke_of_the_day().pk for _ in range(50)]
 
         assert picks.count(favourite.pk) > 25
 
     def test_latest_is_the_newest_entry(self):
-        assert get_latest_joke_of_the_day().joke.text == seed.latest_joke_of_the_day()["text"]
+        assert (
+            get_latest_joke_of_the_day().joke.text
+            == seed.latest_joke_of_the_day()["text"]
+        )
 
     def test_select_task_records_the_pick(self):
         before = JokeOfTheDay.objects.count()

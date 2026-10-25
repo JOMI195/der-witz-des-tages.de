@@ -6,4 +6,4 @@ class JokesConfig(AppConfig):
     name = "jokes"
 
     def ready(self):
-        import jokes.signals
+        import jokes.signals  # noqa: F401

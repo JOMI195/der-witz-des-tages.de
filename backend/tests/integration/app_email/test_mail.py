@@ -12,7 +12,7 @@ def test_html_mail_carries_the_logo_inline(mailoutbox, settings):
     mail = mailoutbox[0]
     assert mail.subject == "Hallo"
     assert mail.content_subtype == "html"
-    assert 'cid:logo_image' in mail.body
+    assert "cid:logo_image" in mail.body
     logo = mail.attachments[0]
     assert logo["Content-ID"] == "<logo_image>"
     assert logo.get_filename() == "witz-des-tages-logo.png"

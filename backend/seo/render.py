@@ -16,7 +16,6 @@ import logging
 import os
 import re
 from datetime import date
-from typing import List, Optional
 
 from django.conf import settings
 
@@ -48,7 +47,7 @@ def site_origin() -> str:
     return (getattr(settings, "SITE_ORIGIN", "") or "").rstrip("/")
 
 
-def absolute(path: Optional[str]) -> Optional[str]:
+def absolute(path: str | None) -> str | None:
     if not path:
         return None
     if path.startswith("http://") or path.startswith("https://"):
@@ -67,7 +66,7 @@ def truncate(text: str, length: int = 155) -> str:
     return text[: length - 1].rsplit(" ", 1)[0] + "…"
 
 
-def joke_picture_url(joke: Joke) -> Optional[str]:
+def joke_picture_url(joke: Joke) -> str | None:
     picture = getattr(joke, "joke_picture", None)
     if not picture:
         return None
@@ -75,12 +74,14 @@ def joke_picture_url(joke: Joke) -> Optional[str]:
     return absolute(variants.get("w800_jpg") or picture.image.url)
 
 
-def joke_thumbnail_url(joke: Joke) -> Optional[str]:
+def joke_thumbnail_url(joke: Joke) -> str | None:
     picture = getattr(joke, "joke_picture", None)
     if not picture:
         return None
     variants = variant_urls(picture.image)
-    return absolute(variants.get("w400_webp") or variants.get("w800_jpg") or picture.image.url)
+    return absolute(
+        variants.get("w400_webp") or variants.get("w800_jpg") or picture.image.url
+    )
 
 
 def share_image_url(joke: Joke) -> str:
@@ -90,7 +91,7 @@ def share_image_url(joke: Joke) -> str:
     return joke_picture_url(joke) or absolute(LOGO_PATH)
 
 
-def gallery_jokes(page: int = 1, page_size: int = GALLERY_PAGE_SIZE) -> List[Joke]:
+def gallery_jokes(page: int = 1, page_size: int = GALLERY_PAGE_SIZE) -> list[Joke]:
     offset = (page - 1) * page_size
     return list(
         Joke.objects.filter(joke_of_the_day__isnull=False, joke_picture__isnull=False)
@@ -111,7 +112,7 @@ def joke_author(joke: Joke) -> str:
     return "jomi" if username == "admin" else username
 
 
-def joke_date(joke: Joke) -> Optional[date]:
+def joke_date(joke: Joke) -> date | None:
     entry = joke.joke_of_the_day.first()
     return entry.created_at.date() if entry else None
 
@@ -156,20 +157,20 @@ def json_ld(payload: dict) -> str:
     return f'  <script type="application/ld+json">{json.dumps(payload, ensure_ascii=False)}</script>\n'
 
 
-def preload_image(url: Optional[str]) -> str:
+def preload_image(url: str | None) -> str:
     """The joke picture is the LCP element - start it before the JS bundle runs."""
     if not url:
         return ""
-    return f'  <link rel="preload" as="image" href="{esc(url)}" fetchpriority="high" />\n'
+    return (
+        f'  <link rel="preload" as="image" href="{esc(url)}" fetchpriority="high" />\n'
+    )
 
 
 # --------------------------------------------------------------------------
 # body markup
 # --------------------------------------------------------------------------
 
-FONT_STACK = (
-    "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
-)
+FONT_STACK = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
 
 
 def shell(inner: str, align: str = "center") -> str:
@@ -216,13 +217,13 @@ def home_markup(joke: Joke) -> str:
                 wordmark(),
                 f'<h1 style="font-size:2rem;margin:32px 0 16px">{esc(joke.text)}</h1>',
                 f'<h2 style="font-size:1rem;font-weight:400;margin:0 0 24px">Witz des Tages vom '
-                f'{published.strftime("%d.%m.%Y")} – eingereicht von {esc(joke_author(joke))}</h2>',
+                f"{published.strftime('%d.%m.%Y')} – eingereicht von {esc(joke_author(joke))}</h2>",
                 joke_figure(joke, width=800, eager=True),
                 '<p style="margin:32px 0 24px"><a href="/galerie/" style="display:inline-block;'
-                'padding:12px 32px;border-radius:10px;background:#7b3ff2;color:#fff;'
+                "padding:12px 32px;border-radius:10px;background:#7b3ff2;color:#fff;"
                 'text-decoration:none">Alle Witze in der Galerie</a></p>',
                 '<p style="margin:0 0 32px;font-size:0.9rem">Jeden Morgen ein neuer Flachwitz – '
-                'kostenlos als Newsletter oder hier auf der Seite. '
+                "kostenlos als Newsletter oder hier auf der Seite. "
                 '<a href="/witz-einreichen/">Reiche deinen eigenen Witz ein.</a></p>',
                 footer_links(),
             ]
@@ -230,18 +231,18 @@ def home_markup(joke: Joke) -> str:
     )
 
 
-def gallery_markup(jokes: List[Joke], page: int, has_next: bool) -> str:
+def gallery_markup(jokes: list[Joke], page: int, has_next: bool) -> str:
     heading = "Witze Galerie" if page == 1 else f"Witze Galerie – Seite {page}"
     articles = []
 
     for joke in jokes:
         published = joke_date(joke)
         articles.append(
-            "<article style=\"margin:0 0 40px\">"
+            '<article style="margin:0 0 40px">'
             + joke_figure(joke, width=400, eager=False)
             + f'<h2 style="font-size:1.15rem;margin:12px 0 4px">{esc(joke.text)}</h2>'
             + '<p style="font-size:0.85rem;margin:0">'
-            + (f'{published.strftime("%d.%m.%Y")} – ' if published else "")
+            + (f"{published.strftime('%d.%m.%Y')} – " if published else "")
             + f"eingereicht von {esc(joke_author(joke))}</p>"
             + "</article>"
         )
@@ -277,14 +278,14 @@ def seo_dir() -> str:
     return str(settings.SEO_DIR)
 
 
-def read_template() -> Optional[str]:
+def read_template() -> str | None:
     """The deployed build's index.html, copied here by the nginx container."""
     path = os.path.join(seo_dir(), TEMPLATE_NAME)
     if not os.path.isfile(path):
         logger.warning("No %s in %s - skipping SEO render", TEMPLATE_NAME, seo_dir())
         return None
 
-    with open(path, "r", encoding="utf-8") as template:
+    with open(path, encoding="utf-8") as template:
         return template.read()
 
 
@@ -294,7 +295,9 @@ def build_page(template: str, head: str, markup: str) -> str:
         stripped = pattern.sub("", stripped)
 
     with_head = stripped.replace("</head>", f"{head}</head>", 1)
-    return with_head.replace('<div id="root"></div>', f'<div id="root">{markup}</div>', 1)
+    return with_head.replace(
+        '<div id="root"></div>', f'<div id="root">{markup}</div>', 1
+    )
 
 
 def write_file(relative_path: str, content: str) -> str:
@@ -309,7 +312,7 @@ def write_file(relative_path: str, content: str) -> str:
     return target
 
 
-def render_home(template: str) -> Optional[str]:
+def render_home(template: str) -> str | None:
     entry = get_latest_joke_of_the_day()
     if entry is None:
         logger.warning("No joke of the day yet - skipping home render")
@@ -335,7 +338,11 @@ def render_home(template: str) -> Optional[str]:
             "datePublished": published.isoformat(),
             "inLanguage": "de-DE",
             "author": {"@type": "Person", "name": joke_author(joke)},
-            "publisher": {"@type": "Organization", "name": SITE_NAME, "url": site_origin()},
+            "publisher": {
+                "@type": "Organization",
+                "name": SITE_NAME,
+                "url": site_origin(),
+            },
             "url": canonical,
         }
     )
@@ -351,7 +358,7 @@ def render_home(template: str) -> Optional[str]:
     return write_file("index.html", build_page(template, head, home_markup(joke)))
 
 
-def render_gallery(template: str) -> List[str]:
+def render_gallery(template: str) -> list[str]:
     total = gallery_joke_count()
     total_pages = max(1, -(-total // GALLERY_PAGE_SIZE))
     written = []
@@ -360,7 +367,9 @@ def render_gallery(template: str) -> List[str]:
         jokes = gallery_jokes(page)
         has_next = page < total_pages
         canonical = site_origin() + GALLERY_PATH + (f"?page={page}" if page > 1 else "")
-        title = "Witze Galerie – alle Witze des Tages" + (f" – Seite {page}" if page > 1 else "")
+        title = "Witze Galerie – alle Witze des Tages" + (
+            f" – Seite {page}" if page > 1 else ""
+        )
         description = truncate(
             "Alle bisherigen Witze des Tages mit ihren Bildern: durchstöbere die Galerie "
             f"({total} Witze) und finde deinen Lieblingswitz."
@@ -467,7 +476,7 @@ def render_sitemap() -> str:
     return write_file("sitemap.xml", sitemap)
 
 
-def render_all() -> List[str]:
+def render_all() -> list[str]:
     template = read_template()
     if template is None:
         return []

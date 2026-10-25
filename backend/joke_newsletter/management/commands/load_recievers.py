@@ -1,8 +1,10 @@
 import codecs
 import os
-from django.core.management.base import BaseCommand
-from joke_newsletter.models import NewsletterReciever
+
 from django.conf import settings
+from django.core.management.base import BaseCommand
+
+from joke_newsletter.models import NewsletterReciever
 
 
 class Command(BaseCommand):

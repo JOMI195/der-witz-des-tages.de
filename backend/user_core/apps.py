@@ -6,4 +6,4 @@ class UserCoreConfig(AppConfig):
     name = "user_core"
 
     def ready(self):
-        import user_core.signals
+        import user_core.signals  # noqa: F401

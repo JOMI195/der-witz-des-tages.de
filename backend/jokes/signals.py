@@ -1,9 +1,10 @@
-from django.db.models.signals import post_save
-from django.dispatch import receiver
+import Levenshtein
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from .models import SubmittedJoke, Joke
-import Levenshtein
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from .models import Joke, SubmittedJoke
 
 
 def is_similar_joke(submitted_text, existing_text, threshold=0.8):

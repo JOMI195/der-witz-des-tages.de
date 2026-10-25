@@ -1,9 +1,11 @@
 import os
 import uuid
+
 from django.conf import settings
-from django.db import models, transaction
 from django.core.files.storage import default_storage
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models, transaction
+
 from jokes.joke_picture.variants import delete_variants
 
 
@@ -136,7 +138,7 @@ class ShareableImage(models.Model):
             )
 
 
-class JokeOfTheDay(models.Model):
+class JokeOfTheDay(models.Model):  # noqa: DJ008
     joke = models.ForeignKey(
         Joke, on_delete=models.CASCADE, related_name="joke_of_the_day"
     )

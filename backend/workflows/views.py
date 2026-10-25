@@ -1,10 +1,10 @@
-from rest_framework import viewsets, status
-from config.throttles import BurstRateThrottle, SustainedRateThrottle
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
 
+from config.throttles import BurstRateThrottle, SustainedRateThrottle
 from workflows.tasks import (
     joke_of_the_day_email_only_workflow_specific,
     joke_of_the_day_full_workflow,
@@ -73,7 +73,7 @@ class WorkflowsViewSet(viewsets.ModelViewSet):
                 {"message": "Joke of the day workflow triggered successfully"},
                 status=status.HTTP_200_OK,
             )
-        except Exception as e:
+        except Exception:
             return Response(
                 {"error": "Trigger of Joke of the day workflow failed"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

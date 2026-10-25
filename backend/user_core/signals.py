@@ -1,6 +1,8 @@
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
+
 from joke_newsletter.models import NewsletterReciever
+
 from .models import User
 
 

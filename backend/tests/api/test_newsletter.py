@@ -77,7 +77,9 @@ class TestActivate:
         assert response.status_code == 400
 
     def test_missing_token_is_rejected(self, client):
-        assert client.post(f"{RECIEVERS}activate/", {}, format="json").status_code == 400
+        assert (
+            client.post(f"{RECIEVERS}activate/", {}, format="json").status_code == 400
+        )
 
 
 class TestUnsubscribe:

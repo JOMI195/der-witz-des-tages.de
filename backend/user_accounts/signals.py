@@ -1,6 +1,8 @@
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
+
 from joke_newsletter.models import NewsletterReciever
+
 from .models import Account
 
 
@@ -19,7 +21,7 @@ def manage_newsletter_subscription(sender, instance, created, **kwargs):
             reciever = NewsletterReciever.objects.get_or_create(
                 email=instance.user.email
             )[0]
-            if reciever.is_active == False:
+            if not reciever.is_active:
                 reciever.is_active = True
                 reciever.save()
         else:
