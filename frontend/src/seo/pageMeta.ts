@@ -44,7 +44,7 @@ export const pages: PageMeta[] = [
     path: "/datenschutzerklaerung/",
     title: "Datenschutzerklärung – Der Witz des Tages",
     description:
-      "Wie Der Witz des Tages personenbezogene Daten verarbeitet: Newsletter, Nutzerkonto, Reichweitenmessung und deine Rechte nach DSGVO.",
+      "Wie Der Witz des Tages personenbezogene Daten verarbeitet: Newsletter, Nutzerkonto, Kontaktformular und deine Rechte nach DSGVO.",
     prerender: true,
   },
   {
