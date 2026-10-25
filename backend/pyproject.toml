@@ -1,0 +1,81 @@
+[project]
+name = "der-witz-des-tages-backend"
+version = "0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "Django==5.0.7",
+    "djangorestframework==3.15.2",
+    "djangorestframework-simplejwt==5.3.1",
+    "djoser==2.2.3",
+    "drf-spectacular==0.27.2",
+    "django-celery-beat==2.6.0",
+    "django-celery-results==2.5.1",
+    "django-cors-headers==4.4.0",
+    "django-redis==5.4.0",
+    "celery[redis]==5.4.0",
+    "redis==5.0.7",
+    "gunicorn==21.2.0",
+    "psycopg2-binary==2.9.6",
+    "pillow==12.3.0",
+    "Levenshtein==0.25.1",
+    "requests==2.34.2",
+    "openai==1.37.1",
+    "instagrapi==2.18.17",
+    "playwright==1.48.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-django>=4.11",
+    "pytest-cov>=6.0",
+    "pytest-dotenv>=0.5.2",
+    "factory-boy>=3.3",
+    "freezegun>=1.5",
+    "ruff>=0.16",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+# The formatter wraps code; long strings and comments are left alone.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+# The committed, all-fake test env. Loaded before Django settings are imported.
+env_files = ["../.env.test"]
+testpaths = ["tests"]
+python_files = "test_*.py"
+# --ds beats the DJANGO_SETTINGS_MODULE that .env.test sets for the containers.
+addopts = "--ds=config.settings_test --strict-markers --reuse-db"
+markers = [
+    "throttled: run with the real DRF throttle classes restored",
+]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "conftest.py",
+    "tests/*",
+    "manage.py",
+    "config/asgi.py",
+    "config/wsgi.py",
+    "config/celery.py",
+    "config/celeryconfig.py",
+    "config/settings*.py",
+    "*/apps.py",
+]
+
+[tool.coverage.report]
+# Raise it, never lower it.
+fail_under = 90
+skip_covered = true
