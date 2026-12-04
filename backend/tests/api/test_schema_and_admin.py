@@ -98,3 +98,57 @@ def test_admin_approve_action_turns_a_submission_into_a_joke(admin_site, alice):
     assert response.status_code == 302
     assert Joke.objects.filter(text="Ein brandneuer genehmigter Witz").exists()
     assert not SubmittedJoke.objects.filter(pk=submitted.pk).exists()
+
+
+def test_admin_approve_action_keeps_too_similar_submissions_open(admin_site):
+    from jokes.models import SubmittedJoke
+
+    creator = User.objects.get(email=seed.email(seed.ALICE))
+    existing = Joke.objects.get(text=seed.jokes()[0]["text"])
+    duplicate = SubmittedJoke.objects.create(
+        text=existing.text + "!", created_by=creator
+    )
+    fresh = SubmittedJoke.objects.create(
+        text="Ein brandneuer genehmigter Witz", created_by=creator
+    )
+
+    response = admin_site.post(
+        "/api/admin/jokes/submittedjoke/",
+        {"action": "approve_joke", "_selected_action": [duplicate.pk, fresh.pk]},
+        follow=True,
+    )
+
+    assert Joke.objects.filter(text=fresh.text).exists()
+    assert SubmittedJoke.objects.filter(pk=duplicate.pk).exists()
+    content = response.content.decode()
+    assert "Approved 1 jokes." in content
+    assert "1 submissions kept open" in content
+    assert f"/api/admin/jokes/submittedjoke/{duplicate.pk}/change/" in content
+    assert f"/api/admin/jokes/joke/{existing.pk}/change/" in content
+
+
+def test_admin_submission_list_shows_and_filters_similar_jokes(admin_site):
+    from jokes.models import SubmittedJoke
+
+    creator = User.objects.get(email=seed.email(seed.ALICE))
+    existing = Joke.objects.get(text=seed.jokes()[0]["text"])
+    duplicate = SubmittedJoke.objects.create(
+        text=existing.text + "!", created_by=creator
+    )
+    fresh = SubmittedJoke.objects.create(
+        text="Ein brandneuer genehmigter Witz", created_by=creator
+    )
+    duplicate_link = f"/api/admin/jokes/submittedjoke/{duplicate.pk}/change/"
+    fresh_link = f"/api/admin/jokes/submittedjoke/{fresh.pk}/change/"
+
+    listing = admin_site.get("/api/admin/jokes/submittedjoke/").content.decode()
+    similar = admin_site.get(
+        "/api/admin/jokes/submittedjoke/?similar=yes"
+    ).content.decode()
+    distinct = admin_site.get(
+        "/api/admin/jokes/submittedjoke/?similar=no"
+    ).content.decode()
+
+    assert f"/api/admin/jokes/joke/{existing.pk}/change/" in listing
+    assert duplicate_link in similar and fresh_link not in similar
+    assert fresh_link in distinct and duplicate_link not in distinct
