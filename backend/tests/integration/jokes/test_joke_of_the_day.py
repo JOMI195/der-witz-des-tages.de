@@ -3,7 +3,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from celery.exceptions import Retry
-from django.core.exceptions import ValidationError
 from django.db.models import F
 
 from jokes.joke_of_the_day.joke_of_the_day import (
@@ -18,6 +17,7 @@ from jokes.joke_picture.image import (
 from jokes.joke_picture.joke_picture import save_image_to_model
 from jokes.joke_picture.prompt import generateJokePicturePrompt
 from jokes.models import Joke, JokeOfTheDay, JokePicture, SubmittedJoke
+from jokes.submissions import approve_submissions, find_conflicts
 from jokes.tasks import (
     create_joke_picture,
     create_shareable_image,
@@ -214,17 +214,55 @@ class TestSubmittedJokes:
     def test_approving_creates_a_joke_and_removes_the_submission(self):
         submitted = SubmittedJokeFactory(text="Ein völlig neuer Witz über Kekse")
 
-        submitted.is_approved = True
-        submitted.save()
+        approved, conflicts = approve_submissions([submitted])
 
         joke = Joke.objects.get(text="Ein völlig neuer Witz über Kekse")
+        assert approved == [joke]
+        assert conflicts == []
         assert joke.joke_of_the_day_selection_weight == 40
         assert not SubmittedJoke.objects.filter(pk=submitted.pk).exists()
 
-    def test_approving_a_near_duplicate_is_refused(self):
-        existing = seed.jokes()[0]["text"]
-        submitted = SubmittedJokeFactory(text=existing + "!")
+    def test_near_duplicate_stays_open_while_the_rest_is_approved(self):
+        existing = Joke.objects.get(text=seed.jokes()[0]["text"])
+        duplicate = SubmittedJokeFactory(text=existing.text.upper() + "!")
+        fresh = SubmittedJokeFactory(text="Ein völlig neuer Witz über Kekse")
 
-        submitted.is_approved = True
-        with pytest.raises(ValidationError):
-            submitted.save()
+        approved, conflicts = approve_submissions([duplicate, fresh])
+
+        assert [joke.text for joke in approved] == [fresh.text]
+        [(held_back, match)] = conflicts
+        assert held_back == duplicate
+        assert (match.pk, match.kind) == (existing.pk, "joke")
+        assert match.score >= 80
+        assert SubmittedJoke.objects.filter(pk=duplicate.pk).exists()
+
+    def test_identical_submissions_in_one_batch_are_approved_once(self):
+        first = SubmittedJokeFactory(text="Treffen sich zwei Kekse im Ofen.")
+        second = SubmittedJokeFactory(text="treffen sich zwei kekse im ofen")
+
+        approved, conflicts = approve_submissions([first, second])
+
+        assert Joke.objects.filter(text=first.text).count() == 1
+        [(held_back, match)] = conflicts
+        assert held_back == second
+        assert match.pk == approved[0].pk
+        assert SubmittedJoke.objects.filter(pk=second.pk).exists()
+
+    def test_find_conflicts_flags_jokes_and_newer_duplicate_submissions(self):
+        existing = Joke.objects.get(text=seed.jokes()[0]["text"])
+        like_joke = SubmittedJokeFactory(text=existing.text + "!")
+        older = SubmittedJokeFactory(text="Treffen sich zwei Kekse im Ofen.")
+        newer = SubmittedJokeFactory(text="Treffen sich zwei Kekse im Ofen!")
+        SubmittedJoke.objects.filter(pk=newer.pk).update(
+            created_at=older.created_at + timedelta(minutes=1)
+        )
+
+        conflicts = find_conflicts()
+
+        assert conflicts[like_joke.pk].pk == existing.pk
+        assert (conflicts[newer.pk].pk, conflicts[newer.pk].kind) == (
+            older.pk,
+            "submission",
+        )
+        assert older.pk not in conflicts
+        assert set(find_conflicts([newer.pk])) == {newer.pk}

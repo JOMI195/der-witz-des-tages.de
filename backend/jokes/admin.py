@@ -1,9 +1,12 @@
 from django.contrib import admin, messages
-from django.core.exceptions import ValidationError
-from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _
+from django.contrib.admin.views.main import ChangeList
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
+from django.utils.text import Truncator
 
 from .models import Joke, JokeOfTheDay, JokePicture, ShareableImage, SubmittedJoke
+from .similarity import Match
+from .submissions import approve_submissions, find_conflicts
 
 
 @admin.register(Joke)
@@ -161,11 +164,62 @@ class JokeOfTheDayAdmin(admin.ModelAdmin):
     )
 
 
+def _short(text: str) -> str:
+    return Truncator(text).chars(80)
+
+
+def _match_link(match: Match):
+    if match.kind == "joke":
+        url = reverse("admin:jokes_joke_change", args=[match.pk])
+        label = "joke"
+    else:
+        url = reverse("admin:jokes_submittedjoke_change", args=[match.pk])
+        label = "older submission"
+    return format_html(
+        '{}% like {} <a href="{}">#{}</a> "{}"',
+        round(match.score),
+        label,
+        url,
+        match.pk,
+        _short(match.text),
+    )
+
+
+class SimilarListFilter(admin.SimpleListFilter):
+    title = "too similar"
+    parameter_name = "similar"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Yes"), ("no", "No"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(pk__in=find_conflicts().keys())
+        if self.value() == "no":
+            return queryset.exclude(pk__in=find_conflicts().keys())
+        return queryset
+
+
+class SubmittedJokeChangeList(ChangeList):
+    def get_results(self, request):
+        super().get_results(request)
+        conflicts = find_conflicts(obj.pk for obj in self.result_list)
+        for obj in self.result_list:
+            obj.similar_match = conflicts.get(obj.pk)
+
+
 @admin.register(SubmittedJoke)
 class SubmittedJokeAdmin(admin.ModelAdmin):
-    list_display = ("id", "text", "created_at", "created_by", "is_approved")
+    list_display = (
+        "id",
+        "text",
+        "most_similar",
+        "created_at",
+        "created_by",
+        "is_approved",
+    )
     search_fields = ("text",)
-    list_filter = ("created_at", "created_by", "is_approved")
+    list_filter = (SimilarListFilter, "created_at", "created_by", "is_approved")
     list_per_page = 50
     ordering = ("-created_at",)
     actions = ["approve_joke"]
@@ -179,24 +233,45 @@ class SubmittedJokeAdmin(admin.ModelAdmin):
         ),
     )
 
-    def approve_joke(self, request, queryset):
-        count = 0
-        for joke in queryset:
-            if not joke.is_approved:
-                try:
-                    joke.is_approved = True
-                    joke.save()
-                    count += 1
-                except ValidationError as e:
-                    self.message_user(request, str(e), level=messages.ERROR)
-                    joke.is_approved = False
-                    joke.save()
-                    return
+    def get_changelist(self, request, **kwargs):
+        return SubmittedJokeChangeList
 
-        self.message_user(
-            request,
-            _("Successfully approved {} jokes.".format(count)),
-            messages.SUCCESS,
+    @admin.display(description="Most similar")
+    def most_similar(self, obj):
+        match = getattr(obj, "similar_match", None)
+        return _match_link(match) if match else "-"
+
+    @admin.action(description="Approve selected jokes")
+    def approve_joke(self, request, queryset):
+        approved, conflicts = approve_submissions(
+            queryset.filter(is_approved=False).order_by("created_at", "pk")
         )
 
-    approve_joke.short_description = "Approve selected jokes"
+        if approved:
+            self.message_user(
+                request, f"Approved {len(approved)} jokes.", messages.SUCCESS
+            )
+
+        if conflicts:
+            rows = format_html_join(
+                "",
+                '<li>Submission <a href="{}">#{}</a> "{}": {}</li>',
+                (
+                    (
+                        reverse("admin:jokes_submittedjoke_change", args=[sub.pk]),
+                        sub.pk,
+                        _short(sub.text),
+                        _match_link(match),
+                    )
+                    for sub, match in conflicts
+                ),
+            )
+            self.message_user(
+                request,
+                format_html(
+                    "{} submissions kept open because they are too similar:<ul>{}</ul>",
+                    len(conflicts),
+                    rows,
+                ),
+                messages.WARNING,
+            )
