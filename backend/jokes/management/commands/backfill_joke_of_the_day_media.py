@@ -1,10 +1,9 @@
-import os
-
 from django.core.management.base import BaseCommand
 
+from jokes.joke_of_the_day.media import has_picture, has_shareable_image
 from jokes.joke_picture.joke_picture import get_or_create_joke_picture
 from jokes.joke_picture.variants import generate_variants, has_all_variants
-from jokes.models import Joke, JokeOfTheDay, JokePicture, ShareableImage
+from jokes.models import Joke, JokeOfTheDay, JokePicture
 from jokes.sharableImage.screenshot import capture_screenshot
 from jokes.sharableImage.sharableImage import save_shareable_image_to_model
 from jokes.sharableImage.template import get_shareable_image_html_template
@@ -95,14 +94,13 @@ class Command(BaseCommand):
         return ordered
 
     def _ensure_picture(self, joke: Joke, dry_run: bool):
-        picture = JokePicture.objects.filter(joke=joke).first()
-
-        if picture is None or not self._file_exists(picture):
+        if not has_picture(joke):
             if dry_run:
                 return "picture missing"
             get_or_create_joke_picture(joke=joke)
             return "picture generated"
 
+        picture = JokePicture.objects.get(joke=joke)
         if not has_all_variants(picture.image):
             if dry_run:
                 return "variants missing"
@@ -112,17 +110,16 @@ class Command(BaseCommand):
         return None
 
     def _ensure_shareable_image(self, joke: Joke, dry_run: bool):
-        shareable_image = ShareableImage.objects.filter(joke=joke).first()
-
-        if shareable_image is not None and self._file_exists(shareable_image):
+        if has_shareable_image(joke):
             return None
 
         if dry_run:
             return "shareable image missing"
 
-        picture = JokePicture.objects.filter(joke=joke).first()
-        if picture is None or not self._file_exists(picture):
+        if not has_picture(joke):
             return "shareable image skipped, no picture"
+
+        picture = JokePicture.objects.get(joke=joke)
 
         image_data = capture_screenshot(
             get_shareable_image_html_template(joke=joke, image_field=picture.image)
@@ -132,7 +129,3 @@ class Command(BaseCommand):
 
         save_shareable_image_to_model(joke=joke, image_data=image_data)
         return "shareable image created"
-
-    @staticmethod
-    def _file_exists(instance) -> bool:
-        return bool(instance.image.name) and os.path.isfile(instance.image.path)
