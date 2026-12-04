@@ -143,6 +143,39 @@ class ShareableImageStorageTests(ImageStorageTestCase):
         self.assertFalse(ShareableImage.objects.exists())
         self.assertEqual(self.stored_entries("shareable_images"), [])
 
+    def test_story_image_is_stored_beside_the_feed_image(self):
+        shareable_image = save_shareable_image_to_model(
+            joke=self.joke, image_data=jpeg_bytes(), story_data=jpeg_bytes((9, 16))
+        )
+
+        self.assertTrue(os.path.isfile(self.absolute(shareable_image.story_image.name)))
+        self.assertIn("story_", shareable_image.story_image.name)
+
+    def test_replacing_both_images_removes_both_old_files(self):
+        old = save_shareable_image_to_model(
+            joke=self.joke, image_data=jpeg_bytes(), story_data=jpeg_bytes((9, 16))
+        )
+        old_names = [old.image.name, old.story_image.name]
+
+        with self.captureOnCommitCallbacks(execute=True):
+            save_shareable_image_to_model(
+                joke=self.joke, image_data=jpeg_bytes(), story_data=jpeg_bytes((9, 16))
+            )
+
+        for name in old_names:
+            self.assertFalse(os.path.exists(self.absolute(name)))
+
+    def test_failed_save_leaves_no_orphan_story_file(self):
+        with raise_once_the_image_is_set(ShareableImage):
+            with self.assertRaises(RuntimeError):
+                save_shareable_image_to_model(
+                    joke=self.joke,
+                    image_data=jpeg_bytes(),
+                    story_data=jpeg_bytes((9, 16)),
+                )
+
+        self.assertEqual(self.stored_entries("shareable_images"), [])
+
 
 class CleanupOrphanedMediaTests(ImageStorageTestCase):
     def orphan(self, subdir: str) -> str:
@@ -182,7 +215,7 @@ class CleanupOrphanedMediaTests(ImageStorageTestCase):
     def test_delete_keeps_referenced_images_and_their_variants(self):
         joke_picture = save_image_to_model(joke=self.joke, image_data=jpeg_bytes())
         shareable_image = save_shareable_image_to_model(
-            joke=self.joke, image_data=jpeg_bytes()
+            joke=self.joke, image_data=jpeg_bytes(), story_data=jpeg_bytes()
         )
         self.orphan("joke_pictures")
 
@@ -191,6 +224,7 @@ class CleanupOrphanedMediaTests(ImageStorageTestCase):
         self.assertTrue(os.path.isfile(self.absolute(joke_picture.image.name)))
         self.assertTrue(has_all_variants(joke_picture.image))
         self.assertTrue(os.path.isfile(self.absolute(shareable_image.image.name)))
+        self.assertTrue(os.path.isfile(self.absolute(shareable_image.story_image.name)))
         self.assertIn("1 orphaned files", output)
 
     def test_reports_nothing_when_media_is_clean(self):
@@ -221,11 +255,11 @@ class BackfillJokeOfTheDayMediaTests(ImageStorageTestCase):
                 ),
             ),
             patch(
-                f"{COMMAND}.get_shareable_image_html_template",
-                return_value="<html></html>",
+                "jokes.sharableImage.sharableImage.get_shareable_image_html_templates",
+                return_value=("<html></html>", "<html></html>"),
             ),
             patch(
-                f"{COMMAND}.capture_screenshot",
+                "jokes.sharableImage.sharableImage.capture_screenshot",
                 return_value=None if screenshot_fails else jpeg_bytes(),
             ),
         ):
@@ -250,6 +284,7 @@ class BackfillJokeOfTheDayMediaTests(ImageStorageTestCase):
         self.assertTrue(has_all_variants(picture.image))
         shareable_image = ShareableImage.objects.get(joke=self.joke)
         self.assertTrue(os.path.isfile(self.absolute(shareable_image.image.name)))
+        self.assertTrue(os.path.isfile(self.absolute(shareable_image.story_image.name)))
 
     def test_ignores_jokes_that_were_never_joke_of_the_day(self):
         self.backfill()

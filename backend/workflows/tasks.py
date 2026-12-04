@@ -16,7 +16,6 @@ from jokes.tasks import (
     select_joke_of_the_day,
 )
 from seo.tasks import render_seo_pages
-from socials_sharing.tasks import share_on_socials
 
 PICTURE = "picture"
 NEWSLETTER = "newsletter"
@@ -25,8 +24,8 @@ SHAREABLE_IMAGE = "shareable_image"
 
 def missing_steps(joke_of_the_day: JokeOfTheDay) -> list[str]:
     """
-    Instagram is not tracked here: it only runs behind a fresh shareable image,
-    a failed post is left to the backfill instead of hammering the login.
+    Instagram is not tracked here: socials_sharing.tasks.dispatch_daily_instagram_share
+    posts later in the day, a failed post is left to the backfill.
     """
     joke = joke_of_the_day.joke
     steps = []
@@ -45,10 +44,7 @@ def build_canvas(joke_data: dict, steps: list[str]):
         after_picture.append(send_newsletter.si(joke_data))
     if SHAREABLE_IMAGE in steps:
         after_picture.append(
-            chain(
-                create_shareable_image.si(joke_data),
-                group(render_seo_pages.s(), share_on_socials.s()),
-            )
+            chain(create_shareable_image.si(joke_data), render_seo_pages.s())
         )
 
     branches = group(after_picture) if after_picture else None

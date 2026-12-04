@@ -33,7 +33,7 @@ def discard_image_file(image_name: str, with_variants: bool = True) -> None:
             pass
 
 
-def _replaced_image_name(model, instance) -> str:
+def _replaced_image_name(model, instance, field: str = "image") -> str:
     """
     The stored name this save is about to overwrite.
 
@@ -44,10 +44,9 @@ def _replaced_image_name(model, instance) -> str:
         return ""
 
     stored_name = (
-        model.objects.filter(pk=instance.pk).values_list("image", flat=True).first()
-        or ""
+        model.objects.filter(pk=instance.pk).values_list(field, flat=True).first() or ""
     )
-    return stored_name if stored_name != instance.image.name else ""
+    return stored_name if stored_name != getattr(instance, field).name else ""
 
 
 class Joke(models.Model):
@@ -107,34 +106,48 @@ def get_shareable_image_upload_path(instance, filename):
     )
 
 
+def get_story_image_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1]
+    obfuscated_dirname = str(uuid.uuid4())
+    return os.path.join(
+        "shareable_images", obfuscated_dirname, f"story_{instance.joke.id}{ext}"
+    )
+
+
 class ShareableImage(models.Model):
+    IMAGE_FIELDS = ("image", "story_image")
+
     joke = models.OneToOneField(
         Joke, on_delete=models.CASCADE, related_name="shareable_image"
     )
     image = models.ImageField(upload_to=get_shareable_image_upload_path)
+    story_image = models.ImageField(upload_to=get_story_image_upload_path, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Shareable Image for Joke ID {self.joke.id}"
 
     def save(self, *args, **kwargs):
-        replaced_name = _replaced_image_name(ShareableImage, self)
+        replaced_names = [
+            _replaced_image_name(ShareableImage, self, field)
+            for field in self.IMAGE_FIELDS
+        ]
 
         super().save(*args, **kwargs)
 
-        if replaced_name:
+        for name in filter(None, replaced_names):
             transaction.on_commit(
-                lambda: discard_image_file(replaced_name, with_variants=False)
+                lambda name=name: discard_image_file(name, with_variants=False)
             )
 
     def delete(self, *args, **kwargs):
-        image_name = self.image.name
+        image_names = [getattr(self, field).name for field in self.IMAGE_FIELDS]
 
         super().delete(*args, **kwargs)
 
-        if image_name:
+        for name in filter(None, image_names):
             transaction.on_commit(
-                lambda: discard_image_file(image_name, with_variants=False)
+                lambda name=name: discard_image_file(name, with_variants=False)
             )
 
 

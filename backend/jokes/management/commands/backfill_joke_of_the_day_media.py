@@ -4,9 +4,10 @@ from jokes.joke_of_the_day.media import has_picture, has_shareable_image
 from jokes.joke_picture.joke_picture import get_or_create_joke_picture
 from jokes.joke_picture.variants import generate_variants, has_all_variants
 from jokes.models import Joke, JokeOfTheDay, JokePicture
-from jokes.sharableImage.screenshot import capture_screenshot
-from jokes.sharableImage.sharableImage import save_shareable_image_to_model
-from jokes.sharableImage.template import get_shareable_image_html_template
+from jokes.sharableImage.sharableImage import (
+    render_shareable_images,
+    save_shareable_image_to_model,
+)
 
 
 class Command(BaseCommand):
@@ -121,11 +122,10 @@ class Command(BaseCommand):
 
         picture = JokePicture.objects.get(joke=joke)
 
-        image_data = capture_screenshot(
-            get_shareable_image_html_template(joke=joke, image_field=picture.image)
+        image_data, story_data = render_shareable_images(
+            joke=joke, image_field=picture.image
         )
-        if not image_data:
-            raise RuntimeError("screenshot failed, is the chrome service reachable?")
-
-        save_shareable_image_to_model(joke=joke, image_data=image_data)
+        save_shareable_image_to_model(
+            joke=joke, image_data=image_data, story_data=story_data
+        )
         return "shareable image created"

@@ -2,23 +2,23 @@ import logging
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.core.cache import cache
 from django.db.models import QuerySet
 from django.utils import timezone
-from instagrapi.exceptions import ChallengeRequired
 
 from jokes.models import JokeOfTheDay
+from socials_sharing.cooldown import (
+    cooldown_until,
+    in_cooldown,
+    start_cooldown_after,
+)
 from socials_sharing.instagram.instagram import (
     login_user_to_instagram,
     upload_to_feed,
 )
 from socials_sharing.models import InstagramShare
+from socials_sharing.schedule import MIN_GAP
 
 logger = logging.getLogger(__name__)
-
-COOLDOWN_CACHE_KEY = "instagram_backfill_cooldown"
-GENERIC_COOLDOWN_HOURS = 24
-CHALLENGE_COOLDOWN_HOURS = 48
 
 # The account was dormant for seven months, so the drip starts at one post a day
 # and only widens once Instagram has tolerated the previous step.
@@ -67,23 +67,13 @@ def posted_last_24h() -> int:
     ).count()
 
 
+def posted_within(gap: timedelta) -> bool:
+    """Any post, daily or backfill, so the two never land minutes apart."""
+    return InstagramShare.objects.filter(posted_at__gte=timezone.now() - gap).exists()
+
+
 def remaining_budget() -> int:
     return max(daily_cap() - posted_last_24h(), 0)
-
-
-def in_cooldown() -> bool:
-    return cache.get(COOLDOWN_CACHE_KEY) is not None
-
-
-def start_cooldown(hours: int = GENERIC_COOLDOWN_HOURS) -> None:
-    """Pause the backfill after a failure instead of hammering Instagram."""
-    until = timezone.now() + timedelta(hours=hours)
-    cache.set(COOLDOWN_CACHE_KEY, until.isoformat(), timeout=hours * 60 * 60)
-    logger.warning("Instagram backfill paused until %s", until.isoformat())
-
-
-def cooldown_until() -> str:
-    return cache.get(COOLDOWN_CACHE_KEY)
 
 
 def post_next(since: date = None, ignore_cap: bool = False, client=None) -> dict:
@@ -99,20 +89,18 @@ def post_next(since: date = None, ignore_cap: bool = False, client=None) -> dict
     if not ignore_cap and remaining_budget() <= 0:
         return {"skipped": "budget spent", "cap": daily_cap()}
 
+    if not ignore_cap and posted_within(MIN_GAP):
+        return {"skipped": "posted recently"}
+
     joke_of_the_day = candidates(since).first()
     if joke_of_the_day is None:
         return {"skipped": "nothing to post"}
 
-    client = client or login_user_to_instagram()
-
     try:
+        client = client or login_user_to_instagram()
         media = upload_to_feed(client, joke_of_the_day, is_backfill=True)
     except Exception as e:
-        start_cooldown(
-            CHALLENGE_COOLDOWN_HOURS
-            if isinstance(e, ChallengeRequired)
-            else GENERIC_COOLDOWN_HOURS
-        )
+        start_cooldown_after(e)
         raise
 
     return {

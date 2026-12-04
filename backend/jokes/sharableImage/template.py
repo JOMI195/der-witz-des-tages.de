@@ -7,6 +7,9 @@ from django.db.models import ImageField
 
 from jokes.models import Joke
 
+FEED_SIZE = (1080, 1080)
+STORY_SIZE = (1080, 1920)
+
 
 def get_base64_image_from_imagefield(image_field: ImageField) -> str:
     with default_storage.open(image_field.name, "rb") as file:
@@ -18,20 +21,24 @@ def get_base64_image_from_url(image_url: str) -> str:
         return base64.b64encode(file.read()).decode("utf-8")
 
 
-def get_shareable_image_html_template(joke: Joke, image_field: ImageField) -> str:
-
+def get_shareable_image_html_templates(
+    joke: Joke, image_field: ImageField
+) -> tuple[str, str]:
+    """The feed square and the 9:16 story, rendered with the same rotations and color."""
     img_rot, card_rot = get_random_rotations()
-    color = get_random_color()
+    style = {
+        "joke": joke.text,
+        "image_field": image_field,
+        "image_rotation": img_rot,
+        "card_rotation": card_rot,
+        "card_color": get_random_color(),
+        "background_tint": uniform(10, 30),
+    }
 
-    html_content = generate_social_template(
-        joke=joke.text,
-        image_field=image_field,
-        image_rotation=img_rot,
-        card_rotation=card_rot,
-        card_color=color,
+    return (
+        generate_social_template(size=FEED_SIZE, **style),
+        generate_social_template(size=STORY_SIZE, **style),
     )
-
-    return html_content
 
 
 def get_random_rotations() -> tuple[float, float]:
@@ -64,6 +71,9 @@ def get_random_color(color_list: list | None = None) -> str:
         "#D5C8F4",
         "#F1E3C7",
         "#F2D7EC",
+        "#CDE8DA",
+        "#F6D5C3",
+        "#CFE2F3",
     ]
     colors = color_list if color_list is not None else default_colors
     return choice(colors)
@@ -75,10 +85,14 @@ def generate_social_template(
     image_rotation: float = -3,
     card_rotation: float = 2,
     card_color: str = "#D5C8F4",
+    background_tint: float = 0,
+    size: tuple[int, int] = FEED_SIZE,
 ) -> str:
     """
     Generate an HTML template for a social media card with specified parameters.
     """
+    width, height = size
+    is_story = height > width
     logo_url = settings.BRAND_DIR / "witz-des-tages-logo-light-full-transparent.png"
 
     template = f"""
@@ -92,10 +106,10 @@ def generate_social_template(
                         align-items: center;
                         margin: 0;
                         padding: 0;
-                        background-color: #f0f0f0;
+                        background-color: color-mix(in srgb, {card_color} {background_tint:.0f}%, #f0f0f0);
                         font-family: Inter;
-                        width: 1080px;
-                        height: 1080px;
+                        width: {width}px;
+                        height: {height}px;
                         overflow: hidden;
                     }}
 
@@ -107,7 +121,7 @@ def generate_social_template(
                         align-items: center;
                         transform: scale(2.5);
                         transform-origin: center center;
-                        margin-top: -50px;
+                        margin-top: {0 if is_story else -50}px;
                     }}
 
                     .logo-container {{
