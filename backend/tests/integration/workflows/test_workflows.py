@@ -35,7 +35,8 @@ def outside_world(media_root, settings, tmp_path):
             return_value=image_bytes(size=(900, 900)),
         ) as image_api,
         patch(
-            "jokes.tasks.capture_screenshot", return_value=image_bytes(size=(54, 54))
+            "jokes.sharableImage.sharableImage.capture_screenshot",
+            return_value=image_bytes(size=(54, 54)),
         ),
         patch("socials_sharing.tasks.share_on_instagramm") as instagram,
     ):
@@ -61,7 +62,8 @@ def test_full_workflow_runs_every_step_in_order(outside_world, new_day, mailoutb
     assert joke_of_the_day.newsletter_sent_at is not None
     assert mailoutbox
     assert all(joke.text in mail.body for mail in mailoutbox)
-    outside_world["instagram"].assert_called_once_with(joke_of_the_day)
+    assert joke.shareable_image.story_image
+    outside_world["instagram"].assert_not_called()
 
 
 def test_rerunning_the_workflow_on_the_same_day_repeats_nothing(
@@ -76,7 +78,6 @@ def test_rerunning_the_workflow_on_the_same_day_repeats_nothing(
     assert JokeOfTheDay.objects.count() == before + 1
     assert len(mailoutbox) == sent
     outside_world["image_api"].assert_called_once()
-    outside_world["instagram"].assert_called_once()
 
 
 def test_without_picture_newsletter_and_shareable_wait_for_the_catch_up(
@@ -102,7 +103,6 @@ def test_without_picture_newsletter_and_shareable_wait_for_the_catch_up(
     assert ShareableImage.objects.filter(joke=joke).exists()
     assert joke_of_the_day.newsletter_sent_at is not None
     assert mailoutbox
-    outside_world["instagram"].assert_called_once_with(joke_of_the_day)
 
 
 def test_catch_up_starts_the_full_workflow_when_nothing_was_picked(

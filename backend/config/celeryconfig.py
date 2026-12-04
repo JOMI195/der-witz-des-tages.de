@@ -45,3 +45,7 @@ if PRODUCTION:
         "task": "workflows.tasks.catch_up_joke_of_the_day",
         "schedule": crontab(hour="7,10,14", minute=0),
     }
+    beat_schedule["instagram-daily-share"] = {
+        "task": "socials_sharing.tasks.dispatch_daily_instagram_share",
+        "schedule": crontab(hour="8-23", minute="*/10"),
+    }
