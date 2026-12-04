@@ -16,9 +16,11 @@ from jokes.joke_of_the_day.media import has_picture
 from jokes.joke_picture.image import TransientImageGenerationError
 from jokes.joke_picture.joke_picture import get_or_create_joke_picture
 from jokes.models import Joke
-from jokes.sharableImage.screenshot import ScreenshotFailed, capture_screenshot
-from jokes.sharableImage.sharableImage import save_shareable_image_to_model
-from jokes.sharableImage.template import get_shareable_image_html_template
+from jokes.sharableImage.screenshot import ScreenshotFailed
+from jokes.sharableImage.sharableImage import (
+    render_shareable_images,
+    save_shareable_image_to_model,
+)
 
 
 @celery.task(
@@ -80,14 +82,11 @@ def create_shareable_image(joke_data=None, *args, **kwargs):
         raise ValueError("No joke of the day exists, nothing to render.")
 
     joke = joke_of_the_day.joke
-    html_content = get_shareable_image_html_template(
+    image_data, story_data = render_shareable_images(
         joke=joke, image_field=joke.joke_picture.image
     )
-
-    image_data = capture_screenshot(html_content)
-    if not image_data:
-        raise ScreenshotFailed("screenshot failed, is the chrome service reachable?")
-
-    save_shareable_image_to_model(joke=joke, image_data=image_data)
+    save_shareable_image_to_model(
+        joke=joke, image_data=image_data, story_data=story_data
+    )
 
     return joke_data_for(joke_of_the_day)

@@ -38,9 +38,13 @@ def test_screenshot_is_taken_over_cdp_and_the_browser_closed():
             return_value="ws://chrome:9222/x",
         ),
     ):
-        assert screenshot.capture_screenshot("<html></html>") == b"png"
+        assert screenshot.capture_screenshot("<html></html>", (1080, 1920)) == b"png"
 
+    browser.new_context.assert_called_once_with(
+        viewport={"width": 1080, "height": 1920}
+    )
     page.set_content.assert_called_once_with("<html></html>")
+    page.screenshot.assert_called_once_with(type="jpeg", quality=92)
     browser.close.assert_called_once_with()
 
 

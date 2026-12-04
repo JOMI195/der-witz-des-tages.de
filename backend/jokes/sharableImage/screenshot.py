@@ -25,9 +25,11 @@ def get_chrome_browser_endpoint() -> str | None:
         return None
 
 
-def capture_screenshot(html_content: str) -> bytes | None:
+def capture_screenshot(
+    html_content: str, size: tuple[int, int] = (1080, 1080)
+) -> bytes | None:
     """
-    Capture a screenshot of the given HTML content.
+    Capture a JPEG screenshot of the given HTML content.
     """
     try:
         with sync_playwright() as p:
@@ -38,7 +40,7 @@ def capture_screenshot(html_content: str) -> bytes | None:
 
             browser: Browser = p.chromium.connect_over_cdp(browser_ws_endpoint)
             context = browser.new_context(
-                viewport={"width": 1080, "height": 1080},
+                viewport={"width": size[0], "height": size[1]},
             )
 
             try:
@@ -46,7 +48,7 @@ def capture_screenshot(html_content: str) -> bytes | None:
                 page.set_content(html_content)
                 page.wait_for_timeout(1000)
 
-                image_data = page.screenshot()
+                image_data = page.screenshot(type="jpeg", quality=92)
                 return image_data
             finally:
                 browser.close()

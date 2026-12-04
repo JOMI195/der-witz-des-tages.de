@@ -189,21 +189,29 @@ class TestPictureGeneration:
         stored = list((media_root / picture.image.name).parent.iterdir())
         assert len(stored) == 4
 
-    def test_shareable_image_task_screenshots_the_latest_joke(self, media_root):
+    def test_shareable_image_task_renders_feed_and_story(self, media_root):
         with patch(
-            "jokes.tasks.capture_screenshot", return_value=image_bytes(size=(54, 54))
+            "jokes.sharableImage.sharableImage.capture_screenshot",
+            return_value=image_bytes(size=(54, 54)),
         ) as screenshot:
             create_shareable_image()
 
         latest = get_latest_joke_of_the_day().joke
-        assert latest.text in screenshot.call_args.args[0]
+        assert [call.args[1] for call in screenshot.call_args_list] == [
+            (1080, 1080),
+            (1080, 1920),
+        ]
+        assert all(latest.text in call.args[0] for call in screenshot.call_args_list)
         latest.shareable_image.refresh_from_db()
         assert (media_root / latest.shareable_image.image.name).exists()
+        assert (media_root / latest.shareable_image.story_image.name).exists()
 
     def test_failed_screenshot_is_retried_instead_of_saved(self, media_root):
         latest = get_latest_joke_of_the_day()
 
-        with patch("jokes.tasks.capture_screenshot", return_value=None):
+        with patch(
+            "jokes.sharableImage.sharableImage.capture_screenshot", return_value=None
+        ):
             with pytest.raises(Retry):
                 create_shareable_image.delay(
                     {"joke_id": latest.joke_id, "joke_of_the_day_id": latest.pk}

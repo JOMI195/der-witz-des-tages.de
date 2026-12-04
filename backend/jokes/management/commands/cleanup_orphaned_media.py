@@ -60,9 +60,12 @@ class Command(BaseCommand):
             referenced.add(name)
             referenced.update(variant_names(name))
 
-        referenced.update(
-            ShareableImage.objects.exclude(image="").values_list("image", flat=True)
-        )
+        for field in ShareableImage.IMAGE_FIELDS:
+            referenced.update(
+                ShareableImage.objects.exclude(**{field: ""}).values_list(
+                    field, flat=True
+                )
+            )
 
         return referenced
 

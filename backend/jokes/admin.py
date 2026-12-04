@@ -118,10 +118,19 @@ class ShareableImageAdmin(admin.ModelAdmin):
             )
         return "Something went wrong - no picture"
 
+    def story_image_display(self, obj):
+        if obj.story_image:
+            return format_html(
+                '<img src="{}" width="200" height="356" />', obj.story_image.url
+            )
+        return "No story image"
+
     shareable_image_display.short_description = "Joke picture"
+    story_image_display.short_description = "Story image"
 
     readonly_fields = (
         "shareable_image_display",
+        "story_image_display",
         "created_at",
     )
     fieldsets = (
@@ -132,6 +141,7 @@ class ShareableImageAdmin(admin.ModelAdmin):
                     "joke",
                     "created_at",
                     "shareable_image_display",
+                    "story_image_display",
                 )
             },
         ),
