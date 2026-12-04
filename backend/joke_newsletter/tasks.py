@@ -1,4 +1,5 @@
 import os
+import smtplib
 from copy import copy
 from datetime import date, timedelta
 
@@ -11,13 +12,20 @@ from django.utils import timezone
 
 from appEmail.tasks import send_django_mail_with_logo
 from config.celery import celery
+from jokes.joke_of_the_day.joke_of_the_day import joke_of_the_day_from
 from jokes.joke_picture.variants import email_variant_path
-from jokes.models import Joke, JokePicture
+from jokes.models import Joke, JokeOfTheDay, JokePicture
 
 from .models import NewsletterReciever
 
 
-@celery.task(bind=True, max_retries=3, soft_time_limit=30)
+@celery.task(
+    bind=True,
+    max_retries=3,
+    soft_time_limit=30,
+    autoretry_for=(smtplib.SMTPException, OSError),
+    retry_backoff=60,
+)
 def send_single_email(self, template_name, context, from_email, to_email, images):
     try:
         send_django_mail_with_logo(
@@ -31,16 +39,41 @@ def send_single_email(self, template_name, context, from_email, to_email, images
         self.retry(countdown=10)
 
 
+def claim_newsletter(joke_of_the_day: JokeOfTheDay) -> bool:
+    """Marks the newsletter as sent up front, so a rerun cannot send it twice."""
+    return bool(
+        JokeOfTheDay.objects.filter(
+            pk=joke_of_the_day.pk, newsletter_sent_at__isnull=True
+        ).update(newsletter_sent_at=timezone.now())
+    )
+
+
 @celery.task
 def send_newsletter(joke_data, recipient_emails=None, batch_delay=5):
-    joke_id = joke_data["joke_id"]
-    joke = get_object_or_404(Joke, pk=joke_id)
+    joke = get_object_or_404(Joke, pk=joke_data["joke_id"])
 
     try:
         joke_picture: JokePicture = joke.joke_picture
     except ObjectDoesNotExist:
         raise ValueError("Selected joke does not have an associated picture.") from None
 
+    claimed = None
+    if not recipient_emails:
+        joke_of_the_day = joke_of_the_day_from(joke_data)
+        if joke_of_the_day is not None:
+            if not claim_newsletter(joke_of_the_day):
+                return {"status": "Newsletter already sent", "subscriber_count": 0}
+            claimed = joke_of_the_day
+
+    try:
+        return dispatch_newsletter(joke, joke_picture, recipient_emails, batch_delay)
+    except Exception:
+        if claimed is not None:
+            JokeOfTheDay.objects.filter(pk=claimed.pk).update(newsletter_sent_at=None)
+        raise
+
+
+def dispatch_newsletter(joke, joke_picture, recipient_emails, batch_delay):
     context = {
         "joke": joke.text,
         "date": date.today(),

@@ -241,6 +241,29 @@ class DailyShareTestCase(TestCase):
         self.assertIn("story boom", str(raised.exception))
         self.assertEqual(InstagramShare.objects.count(), 0)
 
+    def test_daily_share_skips_what_already_reached_instagram(self):
+        InstagramShare.objects.create(
+            joke=self.joke, kind=InstagramShare.FEED, media_pk="10"
+        )
+        client = MagicMock()
+        client.photo_upload_to_story.return_value.pk = "11"
+
+        instagram.upload_shareable_image(client, self.jotd)
+
+        client.photo_upload.assert_not_called()
+        client.photo_upload_to_story.assert_called_once()
+
+    def test_daily_share_does_not_log_in_when_everything_is_posted(self):
+        for kind in (InstagramShare.FEED, InstagramShare.STORY):
+            InstagramShare.objects.create(joke=self.joke, kind=kind, media_pk="1")
+
+        with patch(
+            "socials_sharing.instagram.instagram.login_user_to_instagram"
+        ) as login:
+            instagram.share_on_instagramm(self.jotd)
+
+        login.assert_not_called()
+
     def test_daily_share_raises_when_the_image_file_is_gone(self):
         os.remove(self.joke.shareable_image.image.path)
         client = MagicMock()

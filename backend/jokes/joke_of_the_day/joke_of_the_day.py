@@ -2,6 +2,7 @@ import random
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Sum
+from django.utils import timezone
 
 from jokes.models import Joke, JokeOfTheDay
 
@@ -43,8 +44,37 @@ def get_joke_of_the_day() -> Joke:
     raise ValueError("Joke selection failed.")
 
 
-def create_joke_of_the_day_entry(joke: Joke):
-    JokeOfTheDay.objects.create(joke=joke)
+def create_joke_of_the_day_entry(joke: Joke) -> JokeOfTheDay:
+    return JokeOfTheDay.objects.create(joke=joke)
+
+
+def get_todays_joke_of_the_day() -> JokeOfTheDay | None:
+    return (
+        JokeOfTheDay.objects.select_related("joke")
+        .filter(created_at__date=timezone.localdate())
+        .order_by("-created_at")
+        .first()
+    )
+
+
+def joke_data_for(joke_of_the_day: JokeOfTheDay) -> dict[str, int]:
+    """What the workflow steps hand to each other."""
+    return {
+        "joke_id": joke_of_the_day.joke_id,
+        "joke_of_the_day_id": joke_of_the_day.pk,
+    }
+
+
+def joke_of_the_day_from(joke_data: dict | None) -> JokeOfTheDay | None:
+    """Without joke_data, as from the admin endpoints, the latest one is meant."""
+    if not joke_data:
+        return get_latest_joke_of_the_day()
+
+    entries = JokeOfTheDay.objects.select_related("joke")
+    if joke_data.get("joke_of_the_day_id"):
+        return entries.get(pk=joke_data["joke_of_the_day_id"])
+
+    return entries.filter(joke_id=joke_data["joke_id"]).order_by("-created_at").first()
 
 
 def get_latest_joke_of_the_day() -> JokeOfTheDay | None:

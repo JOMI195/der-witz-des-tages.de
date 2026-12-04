@@ -1,13 +1,21 @@
+from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
+from celery.exceptions import Retry
 from django.core.exceptions import ValidationError
+from django.db.models import F
 
 from jokes.joke_of_the_day.joke_of_the_day import (
     get_joke_of_the_day,
     get_latest_joke_of_the_day,
 )
-from jokes.joke_picture.image import generate_image_content
+from jokes.joke_picture.image import (
+    ImageGenerationError,
+    TransientImageGenerationError,
+    generate_image_content,
+)
+from jokes.joke_picture.joke_picture import save_image_to_model
 from jokes.joke_picture.prompt import generateJokePicturePrompt
 from jokes.models import Joke, JokeOfTheDay, JokePicture, SubmittedJoke
 from jokes.tasks import (
@@ -62,12 +70,22 @@ class TestSelection:
         )
 
     def test_select_task_records_the_pick(self):
+        JokeOfTheDay.objects.update(created_at=F("created_at") - timedelta(days=1))
         before = JokeOfTheDay.objects.count()
 
         result = select_joke_of_the_day()
 
         assert JokeOfTheDay.objects.count() == before + 1
         assert get_latest_joke_of_the_day().joke_id == result["joke_id"]
+
+    def test_select_task_keeps_todays_pick(self):
+        today = get_latest_joke_of_the_day()
+        before = JokeOfTheDay.objects.count()
+
+        result = select_joke_of_the_day()
+
+        assert JokeOfTheDay.objects.count() == before
+        assert result == {"joke_id": today.joke_id, "joke_of_the_day_id": today.pk}
 
     def test_already_created_task_returns_a_joke_with_picture(self):
         result = get_allready_created_joke_of_the_day()
@@ -103,13 +121,53 @@ class TestPictureGeneration:
         with patch("jokes.joke_picture.image.requests.post", return_value=response):
             assert generate_image_content("a cat") == b"jpeg"
 
-    def test_image_api_error_raises(self):
-        with patch(
-            "jokes.joke_picture.image.requests.post",
-            return_value=MagicMock(status_code=500),
-        ):
-            with pytest.raises(ValueError):
+    def test_image_api_server_error_is_transient_and_explained(self):
+        response = MagicMock(
+            status_code=500, text="upstream down", headers={"request-id": "req-1"}
+        )
+
+        with patch("jokes.joke_picture.image.requests.post", return_value=response):
+            with pytest.raises(TransientImageGenerationError) as raised:
                 generate_image_content("a cat")
+
+        assert "upstream down" in str(raised.value)
+        assert "req-1" in str(raised.value)
+
+    def test_image_api_client_error_is_not_transient(self):
+        response = MagicMock(status_code=400, text="bad prompt", headers={})
+
+        with patch("jokes.joke_picture.image.requests.post", return_value=response):
+            with pytest.raises(ImageGenerationError) as raised:
+                generate_image_content("a cat")
+
+        assert not isinstance(raised.value, TransientImageGenerationError)
+
+    def test_picture_task_retries_a_transient_error(self):
+        joke = JokeFactory()
+
+        with (
+            patch(
+                "jokes.joke_picture.joke_picture.generateJokePicturePrompt",
+                return_value="prompt",
+            ),
+            patch(
+                "jokes.joke_picture.joke_picture.generate_image_content",
+                side_effect=TransientImageGenerationError("500"),
+            ),
+        ):
+            with pytest.raises(Retry):
+                create_joke_picture.delay({"joke_id": joke.id})
+
+    def test_picture_task_keeps_an_existing_picture(self, media_root):
+        joke = JokeFactory()
+        save_image_to_model(joke=joke, image_data=image_bytes(size=(900, 900)))
+
+        with patch(
+            "jokes.joke_picture.joke_picture.generate_image_content"
+        ) as image_api:
+            create_joke_picture({"joke_id": joke.id})
+
+        image_api.assert_not_called()
 
     def test_task_stores_the_picture_with_variants(self, media_root):
         joke = JokeFactory()
@@ -141,6 +199,15 @@ class TestPictureGeneration:
         assert latest.text in screenshot.call_args.args[0]
         latest.shareable_image.refresh_from_db()
         assert (media_root / latest.shareable_image.image.name).exists()
+
+    def test_failed_screenshot_is_retried_instead_of_saved(self, media_root):
+        latest = get_latest_joke_of_the_day()
+
+        with patch("jokes.tasks.capture_screenshot", return_value=None):
+            with pytest.raises(Retry):
+                create_shareable_image.delay(
+                    {"joke_id": latest.joke_id, "joke_of_the_day_id": latest.pk}
+                )
 
 
 class TestSubmittedJokes:
