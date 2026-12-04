@@ -184,35 +184,55 @@ def upload_to_story(client: Client, joke_of_the_day: JokeOfTheDay):
     return media
 
 
-def upload_shareable_image(client: Client) -> None:
+def pending_kinds(joke_of_the_day: JokeOfTheDay) -> list[str]:
+    shared = set(
+        InstagramShare.objects.filter(joke=joke_of_the_day.joke).values_list(
+            "kind", flat=True
+        )
+    )
+    return [
+        kind
+        for kind in (InstagramShare.FEED, InstagramShare.STORY)
+        if kind not in shared
+    ]
+
+
+def upload_shareable_image(
+    client: Client, joke_of_the_day: JokeOfTheDay | None = None
+) -> None:
     """
-    Shares the latest joke of the day on Instagram, in the feed and as a story.
+    Shares the joke of the day on Instagram, in the feed and as a story, skipping
+    whatever the ledger already has so a rerun never posts twice.
 
     Raises:
         Exception: If there is nothing to share or either upload fails
     """
-    latest_joke_of_the_day: JokeOfTheDay = get_latest_joke_of_the_day()
-    if latest_joke_of_the_day is None:
+    joke_of_the_day = joke_of_the_day or get_latest_joke_of_the_day()
+    if joke_of_the_day is None:
         raise Exception("No joke of the day exists, nothing to share")
 
+    uploads = {
+        InstagramShare.FEED: upload_to_feed,
+        InstagramShare.STORY: upload_to_story,
+    }
     failures = []
 
-    try:
-        upload_to_feed(client, latest_joke_of_the_day)
-    except Exception as e:
-        logger.exception("Failed to upload shareable image to feed")
-        failures.append(f"feed: {e}")
-
-    try:
-        upload_to_story(client, latest_joke_of_the_day)
-    except Exception as e:
-        logger.exception("Failed to upload shareable image to story")
-        failures.append(f"story: {e}")
+    for kind in pending_kinds(joke_of_the_day):
+        try:
+            uploads[kind](client, joke_of_the_day)
+        except Exception as e:
+            logger.exception("Failed to upload shareable image to %s", kind)
+            failures.append(f"{kind}: {e}")
 
     if failures:
         raise Exception(f"Instagram upload failed for {', '.join(failures)}")
 
 
-def share_on_instagramm() -> None:
+def share_on_instagramm(joke_of_the_day: JokeOfTheDay | None = None) -> None:
+    joke_of_the_day = joke_of_the_day or get_latest_joke_of_the_day()
+    if joke_of_the_day is not None and not pending_kinds(joke_of_the_day):
+        logger.info("Joke %s is already on Instagram", joke_of_the_day.joke_id)
+        return
+
     client = login_user_to_instagram()
-    upload_shareable_image(client)
+    upload_shareable_image(client, joke_of_the_day)

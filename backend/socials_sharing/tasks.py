@@ -3,13 +3,14 @@ import random
 from django.conf import settings
 
 from config.celery import celery
+from jokes.joke_of_the_day.joke_of_the_day import joke_of_the_day_from
 from socials_sharing import backfill
 from socials_sharing.instagram.instagram import share_on_instagramm
 
 
 @celery.task
-def share_on_socials(*args, **kwargs):
-    share_on_instagramm()
+def share_on_socials(joke_data=None, *args, **kwargs):
+    share_on_instagramm(joke_of_the_day_from(joke_data))
 
 
 @celery.task

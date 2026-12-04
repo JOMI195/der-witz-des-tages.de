@@ -280,6 +280,10 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
 EMAIL_USE_SSL = False
 
 DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_HOST_USER")
+# Receives the alert when a step of the joke of the day workflow fails for good.
+ADMINS = [DEFAULT_FROM_EMAIL] if DEFAULT_FROM_EMAIL else []
+if DEFAULT_FROM_EMAIL:
+    SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # Frontend URLS
 FRONTEND_NEWSLETTER_RECIEVER_ACTIVATION_URL = (

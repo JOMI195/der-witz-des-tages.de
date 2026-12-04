@@ -41,3 +41,7 @@ if PRODUCTION:
         "task": "workflows.tasks.joke_of_the_day_full_workflow",
         "schedule": crontab(hour=5, minute=0),  # Runs daily at 5 AM
     }
+    beat_schedule["joke-of-the-day-catch-up"] = {
+        "task": "workflows.tasks.catch_up_joke_of_the_day",
+        "schedule": crontab(hour="7,10,14", minute=0),
+    }

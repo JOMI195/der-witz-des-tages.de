@@ -2,6 +2,10 @@ import requests
 from playwright.sync_api import Browser, Page, sync_playwright
 
 
+class ScreenshotFailed(Exception):
+    pass
+
+
 def get_chrome_browser_endpoint() -> str | None:
     """
     Retrieve the Chrome browser WebSocket endpoint for remote debugging.

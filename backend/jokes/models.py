@@ -143,6 +143,7 @@ class JokeOfTheDay(models.Model):  # noqa: DJ008
         Joke, on_delete=models.CASCADE, related_name="joke_of_the_day"
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    newsletter_sent_at = models.DateTimeField(null=True, blank=True)
 
 
 class SubmittedJoke(models.Model):

@@ -1,10 +1,12 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 from django.utils import timezone
 
 from joke_newsletter.models import NewsletterReciever
 from joke_newsletter.tasks import delete_inactive_newsletter_recipients, send_newsletter
+from jokes.joke_of_the_day.joke_of_the_day import get_latest_joke_of_the_day
 from jokes.models import Joke
 from tests.support import seed
 from tests.support.factories import JokeFactory, NewsletterRecieverFactory
@@ -47,6 +49,36 @@ def test_recipient_emails_narrow_the_audience(mailoutbox):
 
     assert result["subscriber_count"] == 1
     assert [mail.to for mail in mailoutbox] == [[active]]
+
+
+def test_the_newsletter_goes_out_once_per_joke_of_the_day(mailoutbox):
+    send_newsletter({"joke_id": latest_joke().id})
+    sent = len(mailoutbox)
+
+    result = send_newsletter({"joke_id": latest_joke().id})
+
+    assert result["status"] == "Newsletter already sent"
+    assert len(mailoutbox) == sent
+    assert get_latest_joke_of_the_day().newsletter_sent_at is not None
+
+
+def test_a_test_send_to_specific_recievers_does_not_count_as_sent(mailoutbox):
+    send_newsletter(
+        {"joke_id": latest_joke().id},
+        recipient_emails=[seed.active_reciever()["email"]],
+    )
+
+    assert get_latest_joke_of_the_day().newsletter_sent_at is None
+
+
+def test_a_failed_dispatch_can_be_sent_again():
+    with patch(
+        "joke_newsletter.tasks.dispatch_newsletter", side_effect=OSError("redis down")
+    ):
+        with pytest.raises(OSError):
+            send_newsletter({"joke_id": latest_joke().id})
+
+    assert get_latest_joke_of_the_day().newsletter_sent_at is None
 
 
 def test_a_joke_without_picture_cannot_be_sent():
