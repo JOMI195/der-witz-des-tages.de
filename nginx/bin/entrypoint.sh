@@ -27,4 +27,4 @@ fi
 
 chown -R "$OWNER" "$SEO_DIR"
 
-exec nginx -g 'daemon off;'
+exec /docker-entrypoint.sh nginx -g 'daemon off;'

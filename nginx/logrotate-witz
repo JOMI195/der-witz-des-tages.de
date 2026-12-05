@@ -1,0 +1,17 @@
+# Retention is promised in the privacy policy (at most 30 days): keep maxage below it.
+/var/log/nginx/*.log {
+    daily
+    maxsize 50M
+    rotate 14
+    maxage 14
+    dateext
+    dateformat -%Y%m%d-%H%M%S
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        if [ -f /var/run/nginx.pid ]; then kill -USR1 "$(cat /var/run/nginx.pid)"; fi
+    endscript
+}

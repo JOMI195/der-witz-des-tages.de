@@ -310,6 +310,8 @@ LOGGING = {
     },
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
+        # ADMINS is set for workflow alerts only; keep Django's mail_admins handler off.
+        "django": {"handlers": [], "level": "INFO"},
         "jokes": {"level": "INFO"},
         "joke_newsletter": {"level": "INFO"},
         "seo": {"level": "INFO"},
