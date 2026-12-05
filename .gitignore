@@ -163,6 +163,9 @@ node_modules
 /dist
 /frontend/build
 
+# GeoLite2 baseline, copied in from the utils repo at deploy
+nginx/*.mmdb
+
 # misc
 .DS_Store
 *.log
